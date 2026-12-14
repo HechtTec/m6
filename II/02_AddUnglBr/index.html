@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weihnachtslauf: Das Bruch-Rennen</title>
+<meta name="claude:search" content="Ein 3-Spuren-Laufspiel zum Addieren und Subtrahieren ungleichnamiger Brüche für die 6. Klasse. Man läuft durch eine Weihnachtswelt, weicht Hindernissen aus, sammelt Kekse und wählt das Tor mit der richtigen Antwort. Zehn Level mit steigender Schwierigkeit und Tippkarten.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1a33;color:#fff;font:16px/1.4 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;background:#ffc53d;color:#2a1d00;padding:11px 18px;box-shadow:0 4px 0 #b07d0a}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b07d0a}
+button:disabled{filter:grayscale(1);opacity:.5}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 3px}.f>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<style>
+#hud{position:fixed;left:0;right:0;top:0;padding:8px;max-width:620px;margin:0 auto;pointer-events:none}
+#top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;text-shadow:0 2px 3px #0008}
+#top button{pointer-events:auto;padding:5px 11px;box-shadow:0 2px 0 #b07d0a}
+#quest{border:3px solid #ffd35a;background:#7a1620f2;border-radius:14px;padding:8px 10px;margin-top:6px;text-align:center;font-size:1.1rem;line-height:2}
+#op{background:#ffc53d;color:#2a1d00;border-radius:6px;padding:1px 8px;font-weight:800;font-size:.85em;margin-right:4px}
+#tipb{position:fixed;right:10px;bottom:12px;pointer-events:auto;font-size:1rem;background:#fff4dc;border:3px solid #c62f36}
+.tip{background:#fff4dc;color:#3b1d10;border:4px dashed #c62f36;border-radius:14px;padding:10px 12px;text-align:left;line-height:2.1}.tip ol{margin:4px 0;padding-left:22px}
+#time{height:6px;background:#fff3;border-radius:4px;overflow:hidden}#time i{display:block;height:100%;background:#ffc53d}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+#cards button{pointer-events:auto;background:#fff;color:#10293d;box-shadow:none;border:4px solid transparent;padding:4px;min-height:58px;font-size:1.15rem;line-height:1.25}
+#cards button.long{font-size:.8rem;font-weight:600}
+#cards button.on{border-color:#1f9d55;background:#e3ffe9;box-shadow:0 0 0 3px #ffd35a}
+</style>
+<div id="hud" hidden>
+<div id="top"><span id="hearts"></span><span id="score"></span><span id="coins"></span><span><button id="snd" aria-label="Ton an oder aus">🔊</button> <button id="pause" aria-label="Pause">❚❚</button></span></div>
+<div id="panel" hidden><button id="tipb">💡 Tippkarte</button><div id="quest"><span id="op"></span><span id="qt"></span><div id="time"><i></i></div></div><div id="cards"></div></div>
+<div id="coach" hidden><span></span><br><button id="skip">Tutorial beenden</button></div>
+</div>
+<style>
+#coach{background:#fff4dc;color:#3b1d10;border:4px dashed #c62f36;border-radius:14px;padding:8px 10px;margin-top:8px;text-align:center;font-weight:700}
+#coach button{pointer-events:auto;font-size:.75rem;padding:3px 10px;margin-top:6px;box-shadow:none}
+#tipb.pulse{animation:pulse .9s infinite alternate}@keyframes pulse{to{transform:scale(1.18);box-shadow:0 0 0 8px #ffd35a99}}
+</style>
+<style>
+#ov{position:fixed;inset:0;display:flex;overflow:auto;padding:14px;background:#08182599;touch-action:pan-y}
+#box{margin:auto;width:100%;max-width:420px;background:#123d2cf7;border:4px solid #ffd35a;border-radius:20px;padding:18px;text-align:center}
+#box h1{margin:0;font-size:1.9rem;line-height:1.15;color:#ffd35a}#box h2{margin:0 0 8px}
+#box p{margin:8px 0}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.lv button{font-size:.85rem;padding:8px;min-height:62px}.lv small{display:block;color:#5a3d00}
+.seg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.seg button{background:#1f5c43;color:#fff;box-shadow:none;padding:7px 12px}.seg button.on{background:#fff;color:#10293d}
+.way{background:#ffffff18;border-radius:12px;padding:8px;line-height:2.2}
+small{color:#b8cfe2}
+#box.wide{max-width:680px}input{font:inherit;padding:9px;border-radius:10px;border:2px solid #ffd35a;text-align:center;user-select:text;-webkit-user-select:text}
+details{text-align:left;margin:8px 0;background:#ffffff14;border-radius:10px;padding:8px 10px;user-select:text;-webkit-user-select:text}summary{cursor:pointer;font-weight:700}
+.task{background:#fff4dc;color:#3b1d10;border-radius:10px;padding:8px 10px;margin:8px 0;line-height:2.2}.task .sol{color:#0d6b38}.task details{background:#0000000d;margin:4px 0}
+</style>
+<div id="ov"><div id="box"></div></div>
+
+<script>
+// {Z/N} = Bruch, {G Z/N} = gemischte Zahl.
+// T(...) = Termaufgabe: Lösung, Fehlantworten, Rechenweg und Tippkarte werden berechnet.
+// Q(...) = Aufgabe mit eigenen Optionen (die erste ist richtig) und eigener Tippkarte.
+const T=(term,op)=>({term,op:op||"Berechne"});
+const Q=(op,q,o,way,tip)=>({op,q,o,way,tip});
+const terms=a=>a.split(",").map(t=>T(t));
+const L=(name,sub,sky,T_,qs)=>({name,sub,sky,T:T_,qs});
+const EVE=["#3a2f6b","#f29e7c"],NIGHT=["#07102e","#27477d"],DAY=["#5da9e9","#dff3ff"],AUR=["#050b24","#1d6a6a"];
+const LV=[
+L("Plätzchenstube","Plus: Vielfache",DAY,18,terms("1/2+1/4,2/3+1/6,1/5+3/10,1/4+3/8,1/3+4/9,3/4+1/8,2/5+4/15")),
+L("Schneemanndorf","Minus: Vielfache",DAY,18,[...terms("7/8-1/4,5/6-1/3,9/10-2/5,3/4-5/12,2/3-2/9,11/12-1/2"),
+ Q("Ergänze","{3/5} = {▢/15}",["9","3","13"],"{3/5} = {9/15}, denn Zähler und Nenner werden mit 3 multipliziert.","Mit welcher Zahl wurde der Nenner 5 multipliziert? Rechne beim Zähler genauso.")]),
+L("Tannenwald","Plus: teilerfremd",EVE,21,[...terms("1/3+1/4,1/2+1/5,2/7+3/5,1/2+2/9,2/5+1/3,1/4+2/3"),
+ Q("Nenne den Hauptnenner","von {1/3} und {1/4}",["12","7","24"],"Das kleinste gemeinsame Vielfache von 3 und 4 ist 12.","Schreibe die 3er-Reihe und die 4er-Reihe auf. Welche Zahl steht zuerst in beiden?")]),
+L("Eisbahn","Minus und Vergleichen",EVE,22,[...terms("4/5-1/3,3/4-2/5,2/3-3/7,5/6-2/5,1/2-2/7"),
+ Q("Vergleiche","{1/2} + {1/5} ▢ {3/4}",["<",">","="],"{14/20} < {15/20}","Erweitere alle drei Brüche auf den Nenner 20."),
+ Q("Vergleiche","{2/3} − {1/4} ▢ {1/3}",[">","<","="],"{5/12} > {4/12}","Erweitere alle drei Brüche auf den Nenner 12.")]),
+L("Weihnachtsmarkt","Hauptnenner finden",NIGHT,23,[...terms("1/6+3/8,5/6-4/9,3/4-1/6,5/8+1/12"),
+ Q("Bestimme den Hauptnenner","von {5/6} und {3/8}",["24","48","14"],"24 ist das kleinste Vielfache von 8, das durch 6 teilbar ist.","Gehe die 8er-Reihe durch und prüfe jedes Mal: Ist die Zahl durch 6 teilbar?"),
+ Q("Bestimme den Hauptnenner","von {4/9} und {5/6}",["18","54","15"],"18 ist das kleinste Vielfache von 9, das durch 6 teilbar ist.","Gehe die 9er-Reihe durch und prüfe jedes Mal: Ist die Zahl durch 6 teilbar?"),
+ Q("Bestimme den Hauptnenner","von {3/10} und {4/15}",["30","150","25"],"30 ist das kleinste Vielfache von 15, das durch 10 teilbar ist.","Gehe die 15er-Reihe durch und prüfe jedes Mal: Ist die Zahl durch 10 teilbar?")]),
+L("Rentierpfad","Rechnen und Kürzen",NIGHT,24,terms("7/10-1/6,2/15+1/6,1/6+3/10,5/12-3/20,1/10+1/15,5/6-3/10,1/6+5/14")),
+L("Geschenkewerkstatt","Gemischte Zahlen",AUR,30,terms("2 1/2+1 2/3,3 1/4-1 5/6,1 3/4+2 1/8,4 1/3-2 1/2,1 2/5+1 1/2,5 1/6-3 3/4,2 5/6+1 1/4")),
+L("Lebkuchenhaus","Drei Brüche und Lücken",EVE,30,[T("3/7+1/4+4/7","Berechne vorteilhaft"),...terms("1/2+1/3+1/4,2/5+1/2-3/10,5/6-1/4-1/3"),
+ Q("Ergänze","{2/3} + ▢ = {11/12}",["{1/4}","{3/4}","{1 7/12}"],"{11/12} − {8/12} = {3/12} = {1/4}","Nutze die Umkehraufgabe: {11/12} − {2/3}."),
+ Q("Ergänze","▢ − {1/5} = {1/2}",["{7/10}","{3/10}","{2/7}"],"{5/10} + {2/10} = {7/10}","Die Umkehraufgabe zu Minus ist Plus: {1/2} + {1/5}."),
+ Q("Ergänze","{3/4} − ▢ = {1/6}",["{7/12}","{11/12}","{5/12}"],"{9/12} − {2/12} = {7/12}","Überlege: Wie weit ist es von {1/6} bis {3/4}?")]),
+L("Schlittenflug","Sachaufgaben",NIGHT,35,[
+ Q("Bestimme den Rest","Es sind {1 1/2} l Punsch da. Lena trinkt {2/5} l, Ben {1/4} l. Wie viel bleibt übrig?",["{17/20} l","{13/20} l","{1 3/20} l"],"{30/20} − {8/20} − {5/20} = {17/20}","Ziehe beide Mengen vom Anfang ab. Alle Nenner passen in 20."),
+ Q("Bestimme die Gesamtzeit","Mia läuft {3/4} h, macht {1/6} h Pause und läuft noch {2/3} h. Wie lange ist sie unterwegs?",["{1 7/12} h","{1 5/12} h","{6/13} h"],"{9/12} + {2/12} + {8/12} = {19/12} = {1 7/12}","Auch die Pause zählt mit. Hauptnenner ist 12."),
+ Q("Berechne","Für den Teig: {3/8} kg Mehl und {1/4} kg Zucker. Wie viel zusammen?",["{5/8} kg","{4/12} kg","{4/8} kg"],"{3/8} + {2/8} = {5/8}","Wandle {1/4} kg in Achtel um."),
+ Q("Bestimme den Rest","Von 2 m Geschenkband werden {3/4} m und {2/5} m abgeschnitten. Wie viel bleibt übrig?",["{17/20} m","{1 3/20} m","{7/20} m"],"{40/20} − {15/20} − {8/20} = {17/20}","Schreibe 2 m als Bruch mit dem Nenner 20."),
+ Q("Bestimme den Anteil","Ben verpackt {1/3} der Geschenke, Mia {2/5}. Welcher Anteil fehlt noch?",["{4/15}","{11/15}","{5/8}"],"{15/15} − {5/15} − {6/15} = {4/15}","Alle Geschenke sind ein Ganzes, also {15/15}."),
+ Q("Berechne","Ein Baum ist {1 3/4} m hoch, der Stern darauf {1/5} m. Wie hoch ist beides zusammen?",["{1 19/20} m","{1 4/9} m","{1 11/20} m"],"{1 15/20} + {4/20} = {1 19/20}","Lass die 1 stehen und addiere nur die Brüche."),
+ Q("Bestimme den Anteil","Im Adventskalender enthalten {1/2} der Türchen Schokolade, {1/3} Nüsse, der Rest Spielzeug. Welcher Anteil ist Spielzeug?",["{1/6}","{5/6}","{3/5}"],"{6/6} − {3/6} − {2/6} = {1/6}","Addiere zuerst Schokolade und Nüsse. Was fehlt bis zum Ganzen?")]),
+L("Nordpol","Begründen und Knobeln",AUR,38,[
+ Q("Begründe","Warum ist {1/2} + {1/3} = {2/5} falsch?",["{2/5} ist kleiner als {1/2}","Der Nenner muss gerade sein","Halbe und Drittel kann man nicht addieren"],"Eine Summe ist größer als jeder Summand. Richtig: {5/6}","Vergleiche das Ergebnis mit dem ersten Summanden. Kann beim Addieren weniger herauskommen?"),
+ Q("Untersuche den Fehler","{5/6} − {1/4} = {10/12} − {1/12}",["{1/4} wurde falsch erweitert","{5/6} wurde falsch erweitert","Der Hauptnenner ist falsch"],"{1/4} = {3/12}","Prüfe jeden Bruch einzeln: Womit wurde der Nenner multipliziert, womit der Zähler?"),
+ Q("Bestimme die Zahl","▢ + {3/8} − {1/6} = {1/2}",["{7/24}","{17/24}","{1/24}"],"{12/24} + {4/24} − {9/24} = {7/24}","Rechne rückwärts: Starte bei {1/2} und kehre jedes Rechenzeichen um."),
+ Q("Bestimme die Zahl","{1/6} + ▢ + {1/2} = {5/4}",["{7/12}","{5/12}","{3/4}"],"{15/12} − {2/12} − {6/12} = {7/12}","Ziehe beide bekannten Brüche von der Summe ab."),
+ Q("Überprüfe","Welche Rechnung ist richtig?",["{1/2} + {1/3} = {5/6}","{1/4} + {1/6} = {2/10}","{3/4} − {1/2} = {2/2}"],"{3/6} + {2/6} = {5/6}","Achte darauf, ob jemand einfach Zähler und Nenner getrennt gerechnet hat."),
+ Q("Entscheide","Welche Summe ergibt genau 1?",["{1/2} + {1/3} + {1/6}","{1/2} + {1/4} + {1/8}","{1/3} + {1/4} + {1/5}"],"{3/6} + {2/6} + {1/6} = 1","Bringe jede Summe auf ihren Hauptnenner: Ist der Zähler so groß wie der Nenner?"),
+ Q("Schätze","Welche Summe ist größer als 1?",["{5/9} + {4/7}","{3/8} + {2/5}","{4/9} + {1/3}"],"{5/9} und {4/7} sind beide größer als {1/2}.","Vergleiche jeden Summanden mit {1/2}.")])];
+
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a*b/gcd(a,b);
+function fmt(n,d){const g=gcd(n,d);n/=g;d/=g;if(d===1)return String(n);return n>d?`{${Math.floor(n/d)} ${n%d}/${d}}`:`{${n}/${d}}`}
+function build(q){
+ if(!q.term)return q;
+ const p=q.term.split(/([+-])/),ops=[1],fr=[];
+ p.forEach((x,i)=>{if(i%2)ops.push(x==="+"?1:-1);else{const m=x.match(/^(?:(\d+) )?(\d+)\/(\d+)$/),w=+(m[1]||0),z=+m[2],n=+m[3];fr.push({w,z,n,u:w*n+z,s:m[1]?`{${w} ${z}/${n}}`:`{${z}/${n}}`})}});
+ const sum=f=>fr.reduce((a,x,i)=>a+ops[i]*f(x,i),0), join=a=>a.map((x,i)=>(i?(ops[i]>0?" + ":" − "):"")+x).join("");
+ const D=fr.reduce((a,x)=>lcm(a,x.n),1),S=sum(x=>x.u*D/x.n),mixed=fr.some(x=>x.w);
+ const right=fmt(S,D),o=[right],seen=[S/D];
+ const add=(n,d)=>{if(o.length<3&&n>0&&d>0&&!seen.some(v=>Math.abs(v-n/d)<1e-9)){o.push(fmt(n,d));seen.push(n/d)}};
+ if(mixed){const w=sum(x=>x.w),f=Math.abs(sum(x=>x.z*D/x.n));add(w*D+f,D);add(S+D,D);add(S-1,D)}
+ else{const a=sum(x=>x.z),b=sum(x=>x.n);if(a<b)add(a,b);add(sum(x=>x.z),D);add(S+1,D);add(S-1,D);add(S+2,D)}
+ let way=join(fr.map(x=>`{${x.u*D/x.n}/${D}}`))+` = {${S}/${D}}`;
+ if(right!==`{${S}/${D}}`)way+=" = "+right;
+ const big=Math.max(...fr.map(x=>x.n)),small=[...new Set(fr.map(x=>x.n).filter(n=>n!==big))];
+ const tip=[];
+ if(/vorteilhaft/.test(q.op))tip.push("Vertausche die Reihenfolge: Welche zwei Brüche haben schon denselben Nenner?");
+ const um=fr.find(x=>x.w);
+ if(um)tip.push(`Wandle in unechte Brüche um, zum Beispiel ${um.s} = {${um.u}/${um.n}}.`);
+ tip.push(`<b>Hauptnenner:</b> Gehe die Vielfachen von ${big} durch: ${[1,2,3,4].map(k=>k*big).join(", ")}, … Welche Zahl ist zuerst auch durch ${small.join(" und ")||big} teilbar?`);
+ tip.push(`<b>Erweitern:</b> Multipliziere Zähler und Nenner mit derselben Zahl: ${join(fr.map(()=>"{▢/▢}"))}`);
+ tip.push(`<b>Rechnen:</b> Nur die Zähler ${ops.includes(-1)?(ops.slice(1).includes(1)?"addieren und subtrahieren":"subtrahieren"):"addieren"}. Der Nenner bleibt.`);
+ tip.push("<b>Zum Schluss:</b> Kannst du kürzen oder eine gemischte Zahl schreiben?");
+ return{op:q.op,q:join(fr.map(x=>x.s)),o,way,tip:`<ol>${tip.map(t=>`<li>${t}</li>`).join("")}</ol>`};
+}
+
+const $=s=>document.querySelector(s), cv=$("#c"), X=cv.getContext("2d");
+const html=s=>s.replace(/<(?![/a-z])/g,"&lt;").replace(/\{(?:(\d+) )?(\?|▢|\d+)\/(▢|\d+)\}/g,(m,g,z,n)=>(g||"")+`<span class="f"><span>${z}</span><span>${n}</span></span>`);
+let store={stars:Array(10).fill(0),best:Array(10).fill(0),pace:1,snd:1,all:0};
+try{Object.assign(store,JSON.parse(localStorage.getItem("weihnachtslauf-v1"))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem("weihnachtslauf-v1",JSON.stringify(store))}catch(e){}};
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+let ac;
+function beep(f,d=.1,type="square",when=0,slide=0){if(!store.snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={coin:()=>{beep(1568,.07,"triangle");beep(2093,.12,"triangle",.05)},jump:()=>beep(280,.18,"triangle",0,650),move:()=>beep(440,.05,"triangle"),hit:()=>beep(160,.3,"sawtooth",0,50),good:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.14,"square",i*.08)),bad:()=>{beep(220,.25,"sawtooth");beep(150,.4,"sawtooth",.2)}};
+
+let W,H,dpr,hz,gy,lw;
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;layout()}
+function layout(){const p=$("#panel");const below=p.hidden?0:p.getBoundingClientRect().bottom;hz=Math.min(Math.max(H*.34,below+14),H*.52);gy=H*.86;lw=Math.min(W*.29,150)}
+addEventListener("resize",size);
+
+let G={mode:"menu",level:0,dist:0,lane:0,px:0,jy:0,vy:0,obj:[],fx:[],shake:0,turbo:false};
+const proj=(lane,z)=>{const s=7/(7+Math.max(z,-3));return{s,x:W/2+lane*lw*s,y:hz+(gy-hz)*s}};
+
+function start(level){
+ coach();$("#tipb").classList.remove("pulse");
+ const qs=[...LV[level].qs].sort(()=>Math.random()-.5).slice(0,5).map(build);
+ G={mode:"play",level,qs,qi:0,hearts:3,score:0,coins:0,combo:0,dist:0,lane:0,px:0,jy:0,vy:0,obj:[],fx:[],shake:0,turbo:false,phase:"run",pt:9,spawn:.6,stun:0,duck:0};
+ $("#ov").style.display="none";$("#hud").hidden=false;$("#panel").hidden=true;layout();hud();
+}
+const RULES=[
+["Regel 1: Gleichnamig machen","Nur gleich große Teile darf man zusammenzählen. Suche den <b>Hauptnenner</b>: das kleinste gemeinsame Vielfache der Nenner.","{1/2} und {1/3} → Hauptnenner 6"],
+["Regel 2: Erweitern","Multipliziere <b>Zähler und Nenner</b> mit derselben Zahl. Der Wert bleibt gleich.","{1/2} = {3/6} und {1/3} = {2/6}"],
+["Regel 3: Rechnen","Addiere oder subtrahiere nur die <b>Zähler</b>. Der Nenner bleibt. Kürze am Ende, wenn es geht.","{3/6} + {2/6} = {5/6}<br>{3/6} − {2/6} = {1/6}"]];
+function tutorial(i=0){
+ G.mode="rules";$("#hud").hidden=true;const[h,t,ex]=RULES[i];
+ overlay(`<p><small>Tutorial · ${i+1} von ${RULES.length}</small></p><h2>${h}</h2><p>${t}</p><div class="way">${html(ex)}</div><p><button id="go">${i<RULES.length-1?"Weiter":"Ab auf die Strecke!"}</button></p><div class="seg"><button id="mn">Zur Karte</button></div>`);
+ $("#go").onclick=()=>i<RULES.length-1?tutorial(i+1):practice();$("#mn").onclick=menu;
+}
+const STEPS=[
+{text:"Spur wechseln: Wische nach links oder rechts (oder tippe bzw. ← →)."},
+{text:"Sammle die Kekse ein!",row:()=>[0,1,2,3].map(i=>({k:"gem",lane:G.lane===0?1:0,z:28+i*2.2}))},
+{text:"Springen: Wische nach oben (↑), kurz bevor du beim Geschenk bist.",row:()=>[-1,0,1].map(lane=>({k:"gift",lane,z:30}))},
+{text:"Ducken: Wische nach unten (↓), kurz vor der Lichterkette.",row:()=>[-1,0,1].map(lane=>({k:"garland",lane,z:30}))},
+{text:"Über Schneemänner kannst du nicht springen. Weich aus!",row:()=>[{k:"snowman",lane:G.lane,z:30}]},
+{text:"Jetzt eine Aufgabe! Tippe zuerst unten rechts auf 💡 Tippkarte.",ask:1}];
+function practice(){
+ G={mode:"play",level:0,tut:0,qs:[build(T("1/2+1/4"))],qi:0,hearts:3,score:0,coins:0,combo:0,dist:0,lane:0,px:0,jy:0,vy:0,obj:[],fx:[],shake:0,turbo:false,phase:"run",pt:0,spawn:0,stun:0,duck:0};
+ $("#ov").style.display="none";$("#hud").hidden=false;$("#panel").hidden=true;hud();step(0);
+}
+const coach=t=>{$("#coach").hidden=!t;$("#coach span").innerHTML=t||""};
+function step(i){G.tut=i;G.fail=0;G.wait=0;G.got=G.coins;G.stun=0;const st=STEPS[i];coach(st.text);$("#tipb").classList.toggle("pulse",!!st.ask);
+ if(st.ask){G.tipSeen=0;ask();return}G.obj=st.row?st.row():[];layout()}
+function tutTick(dt){
+ const i=G.tut;
+ if(i===0){if(G.lane!==0||G.wait){G.wait+=dt;if(G.wait>1){pop("Super!","#7dffa8");step(1)}}return}
+ if(G.obj.some(o=>o.z>-1.5&&!o.gone))return;
+ G.wait+=dt;if(G.wait<.6)return;
+ if(i===1?G.coins>G.got:!G.fail){pop("Super!","#7dffa8");SFX.coin();step(i+1)}else{pop("Noch einmal!","#ffd0c0");step(i)}
+}
+function tutDone(){
+ G.mode="end";coach();$("#tipb").classList.remove("pulse");$("#panel").hidden=true;store.tut=1;save();SFX.good();
+ overlay(`<h1>🎁 Du bist bereit!</h1><p>Richtige Antworten bringen Punkte. Ein Fehler kostet ein ❤️, ein Zusammenstoß 3 🍪.<br>Wenn du dir sicher bist: Runterwischen (↓) gibt <b>Turbo</b>.</p><div class="seg"><button id="nx">Level 1 starten</button><button id="mn">Zur Karte</button></div>`);
+ $("#nx").onclick=()=>start(0);$("#mn").onclick=menu;
+}
+function hud(){$("#hearts").textContent="❤️".repeat(G.hearts)+"🖤".repeat(3-G.hearts);$("#score").textContent=G.tut!=null?"Tutorial":G.score+" P · "+Math.min(G.qi+1,5)+"/5";$("#coins").textContent="🍪 "+G.coins;$("#snd").textContent=store.snd?"🔊":"🔇"}
+
+function ask(){
+ const q=G.qs[G.qi];G.q=q;G.order=[0,1,2].sort(()=>Math.random()-.5);
+ const long=q.o.some(o=>o.length>14||o.indexOf("{")!==o.lastIndexOf("{"));G.long=long;
+ G.phase="ask";G.T=LV[G.level].T*[1.5,1,.65][store.pace];G.left=G.T;G.obj=[];G.turbo=false;
+ $("#op").textContent=q.op;$("#qt").innerHTML=html(q.q);$("#quest").style.fontSize=q.q.length>40?".95rem":"1.1rem";
+ $("#cards").innerHTML=G.order.map((k,i)=>`<button class="${long?"long":""}" data-l="${i-1}">${long?"<b>"+"ABC"[i]+"</b><br>":""}${html(q.o[k])}</button>`).join("");
+ $("#cards").querySelectorAll("button").forEach(b=>b.onpointerdown=e=>{e.stopPropagation();setLane(+b.dataset.l)});
+ $("#panel").hidden=false;mark();layout();beep(660,.12,"triangle");
+}
+const mark=()=>$("#cards").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.l===G.lane));
+function setLane(l){if(G.mode!=="play")return;l=Math.max(-1,Math.min(1,l));if(l!==G.lane){G.lane=l;SFX.move();mark()}}
+function jump(){if(G.mode==="play"&&G.jy===0){G.vy=620;G.duck=0;SFX.jump()}}
+function down_(){if(G.mode!=="play")return;if(G.phase==="ask"){G.turbo=true;return}G.duck=.75;if(G.jy)G.vy=-700;SFX.move()}
+const resume=()=>{G.mode="play";$("#ov").style.display="none"};
+function tipcard(){if(G.mode!=="play"||G.phase!=="ask")return;G.mode="tip";if(G.tut!=null){G.tipSeen=1;$("#tipb").classList.remove("pulse");coach("Lauf jetzt durch das richtige Tor: Spur wechseln! Mit ↓ geht es schneller.")}beep(880,.12,"triangle");
+ overlay(`<h2>💡 Tippkarte</h2><p><b>${G.q.op}:</b> ${html(G.q.q)}</p><div class="tip">${html(G.q.tip)}</div><p><small>Die Zeit steht still.</small></p><button id="go">Weiterlaufen</button>`);$("#go").onclick=resume}
+const pop=(text,color)=>G.fx.push({text,color,x:W/2,y:H*.6,t:1.4});
+function burst(x,y,color,n){for(let i=0;i<n;i++)G.fx.push({x,y,color,vx:(Math.random()-.5)*380,vy:-Math.random()*380,t:.8})}
+
+function answer(){
+ const right=G.order[G.lane+1]===0,q=G.q;
+ if(G.tut!=null){G.turbo=false;if(right){burst(proj(G.lane,0).x,gy-60,"#ffc53d",40);G.phase="run";return tutDone()}
+  SFX.bad();G.mode="explain";overlay(`<h2>Noch nicht ganz.</h2><div class="way">${html(q.way)}</div><p>Im Tutorial verlierst du kein Herz.</p><button id="go">Noch einmal</button>`);$("#go").onclick=()=>{resume();step(G.tut)};return}
+ $("#panel").hidden=true;G.turbo=false;layout();
+ if(right){G.combo++;const p=100*Math.min(G.combo,3);G.score+=p;SFX.good();pop("Richtig! +"+p,"#7dffa8");burst(proj(G.lane,0).x,gy-60,"#ffc53d",40)}
+ else{G.combo=0;G.hearts--;SFX.bad();G.shake=calm?0:.5}
+ G.qi++;G.phase="run";G.pt=10+G.level*.2;G.spawn=.3;hud();
+ if(right){if(G.qi>=5)finish();return}
+ G.mode="explain";
+ overlay(`<h2>Fast! Schau dir das an.</h2><p><b>${q.op}:</b> ${html(q.q)}</p><p>Richtig: <b>${html(q.o[0])}</b></p><div class="way">${html(q.way)}</div><p><button id="go">${G.hearts?G.qi>=5?"Ins Ziel":"Weiterlaufen":"Weiter"}</button></p>`);
+ $("#go").onclick=()=>{if(!G.hearts)return gameOver();if(G.qi>=5)return finish();resume()};
+}
+const overlay=h=>{$("#box").classList.remove("wide");$("#box").innerHTML=h;$("#ov").style.display="flex";$("#ov").scrollTop=0};
+function finish(){
+ G.mode="end";const s=G.hearts,l=G.level,last_=l===LV.length-1,sum=G.score+G.coins*5;store.stars[l]=Math.max(store.stars[l],s);store.best[l]=Math.max(store.best[l],sum);save();SFX.good();
+ for(let i=0;i<5;i++)burst(W*(.15+.175*i),H*.5,["#ffd35a","#ff5a5f","#3ddc84","#fff"][i%4],30);
+ overlay(`<h1>${last_?"🎄 Weihnachten ist gerettet!":"🎁 Level geschafft!"}</h1><p style="font-size:2.4rem">${"⭐".repeat(s)}${"☆".repeat(3-s)}</p><p>${G.score} Punkte + ${G.coins} Kekse × 5 = <b>${sum}</b></p><p><small>Rekord: ${store.best[l]}</small></p><div class="seg">${last_?"":`<button id="nx">Nächstes Level</button>`}<button id="mn">Zur Karte</button></div>`);
+ if(!last_)$("#nx").onclick=()=>start(l+1);$("#mn").onclick=menu;
+}
+function gameOver(){G.mode="end";overlay(`<h2>Keine Herzen mehr</h2><p>Jeder Fehler ist ein Trainingsschritt. Versuch es noch einmal!</p><div class="seg"><button id="re">Neuer Versuch</button><button id="mn">Zur Karte</button></div>`);$("#re").onclick=()=>start(G.level);$("#mn").onclick=menu}
+function menu(){
+ coach();$("#tipb").classList.remove("pulse");G.tut=null;G.phase="run";G.mode="menu";G.obj=[];G.fx=[];$("#hud").hidden=true;$("#panel").hidden=true;layout();
+ const lock=i=>i&&!store.stars[i-1]&&!store.all;
+ overlay(`<h1>🎄 Weihnachtslauf</h1><p>Das Bruch-Rennen durch die Winterwelt</p>
+ <div class="seg"><button id="teach">🔒 Lehrerübersicht</button></div>
+ <p><button id="tut">🎓 Tutorial: Regeln & Steuerung${store.tut?" ✓":""}</button></p>
+ <div class="lv">${LV.map((l,i)=>`<button data-i="${i}" ${lock(i)?"disabled":""}>${i+1}. ${l.name}<small>${lock(i)?"🔒":store.stars[i]?"⭐".repeat(store.stars[i]):l.sub}</small></button>`).join("")}</div>
+ <p>Denkzeit</p><div class="seg">${["viel","normal","wenig"].map((t,i)=>`<button data-p="${i}" class="${store.pace===i?"on":""}">${t}</button>`).join("")}</div>
+ <p><small>Spur wechseln: wischen, tippen oder ← →<br>Springen: hochwischen oder ↑ · Ducken: runterwischen oder ↓<br>Bei Aufgaben: ↓ = Turbo · 💡 = Tippkarte (Taste T)</small></p>
+ <div class="seg"><button id="all">${store.all?"Level wieder sperren":"Alle Level freischalten"}</button></div>`);
+ $("#box").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>start(+b.dataset.i));
+ $("#box").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{store.pace=+b.dataset.p;save();menu()});
+ $("#tut").onclick=()=>tutorial();
+ $("#teach").onclick=login;
+ $("#all").onclick=()=>{store.all^=1;save();menu()};
+}
+function login(){
+ overlay(`<h2>🔒 Lehrerübersicht</h2><form id="pw"><p><input id="pwi" type="password" inputmode="numeric" autocomplete="off" aria-label="Passwort" placeholder="Passwort"></p><p id="pwe" role="alert"></p><div class="seg"><button>Öffnen</button><button type="button" id="mn">Zur Karte</button></div></form>`);
+ $("#mn").onclick=menu;$("#pw").onsubmit=e=>{e.preventDefault();if($("#pwi").value==="1337")return teacher();$("#pwe").textContent="Falsches Passwort.";$("#pwi").value=""};
+}
+function teacher(){
+ const AFB=["I","I","I","I–II","I","I–II","II","II","II","III"];
+ const card=(q,n)=>`<div class="task"><b>${n} · ${q.op}:</b> ${html(q.q)}<div class="sol">Lösung: <b>${html(q.o[0])}</b></div><div>${html(q.way)}</div><details><summary>Tippkarte</summary>${html(q.tip)}</details></div>`;
+ overlay(`<h2>Lehrerübersicht</h2><p><small>Alle Aufgaben mit Lösungen. Pro Durchgang werden je Level 5 von 7 zufällig gewählt.</small></p>
+ <div class="seg"><button class="mn">Zur Karte</button></div>
+ <details><summary>Tutorial · 1 Aufgabe</summary>${card(build(T("1/2+1/4")),"T")}</details>
+ ${LV.map((l,i)=>`<details><summary>${i+1}. ${l.name} · ${l.sub} (AFB ${AFB[i]})</summary>${l.qs.map((q,k)=>card(build(q),(i+1)+"."+(k+1))).join("")}</details>`).join("")}
+ <p class="seg"><button class="mn">Zur Karte</button></p>`);
+ $("#box").classList.add("wide");$("#box").querySelectorAll(".mn").forEach(b=>b.onclick=menu);
+}
+function pause(){if(G.mode!=="play")return;G.mode="pause";overlay(`<h2>Pause</h2>${G.phase==="ask"?"<p>Zum Nachdenken darfst du Papier benutzen.</p>":""}<div class="seg"><button id="go">Weiter</button><button id="mn">Zur Karte</button></div>`);$("#go").onclick=()=>{G.mode="play";$("#ov").style.display="none"};$("#mn").onclick=menu}
+$("#skip").onclick=menu;$("#pause").onclick=pause;$("#tipb").onclick=tipcard;$("#snd").onclick=()=>{store.snd^=1;save();hud()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+addEventListener("keydown",e=>{const k=e.key;if(G.mode!=="play")return;
+ if(k==="ArrowLeft"||k==="a")setLane(G.lane-1);else if(k==="ArrowRight"||k==="d")setLane(G.lane+1);
+ else if(k==="ArrowUp"||k===" "||k==="w")jump();else if(k==="ArrowDown"||k==="s")down_();else if(k==="t")tipcard();else if(k==="p"||k==="Escape")pause();else return;e.preventDefault()});
+let down=null;
+cv.addEventListener("pointerdown",e=>down={x:e.clientX,y:e.clientY});
+cv.addEventListener("pointerup",e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<24)setLane(G.lane+(e.clientX<W/2?-1:1));
+ else if(Math.abs(dx)>Math.abs(dy))setLane(G.lane+Math.sign(dx));else dy<0?jump():down_();down=null});
+
+function update(dt){
+ const speed=G.phase==="ask"?(G.turbo?30:8):G.tut!=null?11:14+G.level;
+ G.dist+=speed*dt;
+ G.px+=(G.lane-G.px)*Math.min(1,dt*14);
+ if(G.vy||G.jy){G.jy+=G.vy*dt;G.vy-=1700*dt;if(G.jy<=0){G.jy=0;G.vy=0}}
+ G.shake=Math.max(0,G.shake-dt);G.stun=Math.max(0,G.stun-dt);G.duck=Math.max(0,G.duck-dt);
+ if(G.mode!=="play")return;
+ if(G.phase==="ask"){if(G.tut!=null&&!G.tipSeen)return;G.left-=dt*(G.turbo?5:1);$("#time i").style.width=Math.max(0,G.left/G.T*100)+"%";if(G.left<=0)answer();return}
+ if(G.tut==null){G.pt-=dt;G.spawn-=dt}
+ if(G.tut==null&&G.spawn<=0&&G.pt>2.8){G.spawn=Math.max(.62,.95-G.level*.035);
+  const lanes=[-1,0,1].sort(()=>Math.random()-.5),kinds=["gift","cane","snowman","garland","ball"].slice(0,G.level?5:4);
+  const n=Math.random()<.35+G.level*.04?2:1;
+  for(let i=0;i<n;i++)G.obj.push({k:kinds[Math.random()*kinds.length|0],lane:lanes[i],z:40});
+  for(let i=0;i<3;i++)G.obj.push({k:"gem",lane:lanes[2],z:40+i*2.2});
+ }
+ for(const o of G.obj){const old=o.z;o.z-=speed*dt;
+  if(o.gone||o.lane!==G.lane)continue;
+  if(o.k==="gem"){if(old>-.6&&o.z<.8&&G.jy<70){o.gone=1;G.coins++;SFX.coin();burst(proj(o.lane,0).x,gy-55,"#d99a55",6);hud()}}
+  else if(old>0&&o.z<=.5&&!G.stun){
+   const safe=o.k==="garland"?G.duck>0:o.k==="snowman"?false:G.jy>(o.k==="ball"?44:34);
+   if(!safe){o.gone=1;G.fail=1;G.stun=1;G.coins=Math.max(0,G.coins-3);G.shake=calm?0:.35;SFX.hit();pop({gift:"Spring drüber!",cane:"Spring drüber!",ball:"Spring drüber!",snowman:"Weich aus!",garland:"Duck dich!"}[o.k],"#ffd0c0");hud()}
+  }
+ }
+ G.obj=G.obj.filter(o=>o.z>-4&&!(o.gone&&o.k==="gem"));
+ if(G.tut!=null)tutTick(dt);else if(G.pt<=0)ask();
+}
+
+const poly=(pts,c)=>{X.fillStyle=c;X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.fill()};
+const disc=(x,y,r,c)=>{X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()};
+function rich(str,x,y,s){ // Bruch auf dem Canvas
+ const m=str.match(/^\{(?:(\d+) )?(\d+)\/(\d+)\}(.*)$/);
+ X.fillStyle="#10293d";X.textAlign="center";X.textBaseline="middle";
+ if(!m){X.font=`800 ${s*1.5}px system-ui`;X.fillText(str,x,y);return}
+ const[,g,z,n,unit]=m;X.font=`800 ${s}px system-ui`;
+ const off=(g?s*.45:0)-(unit?s*.3:0);
+ X.fillText(z,x+off,y-s*.6);X.fillText(n,x+off,y+s*.66);X.fillRect(x+off-s*.7,y-1,s*1.4,Math.max(2,s*.1));
+ if(g){X.font=`800 ${s*1.3}px system-ui`;X.fillText(g,x+off-s*1.15,y)}
+ if(unit)X.fillText(unit.trim(),x+off+s*1.1,y)
+}
+const rect=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+const line=(pts,c,w)=>{X.strokeStyle=c;X.lineWidth=w;X.lineCap="round";X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.stroke()};
+const BULB=["#ff4d5a","#ffd35a","#4dd2ff","#7dff8a"];
+function star(x,y,r,c){poly([...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,k=i%2?r*.45:r;return[x+Math.cos(a)*k,y+Math.sin(a)*k]}),c)}
+function cookie(x,y,r){disc(x,y,r*1.2,"#fff7");disc(x,y,r,"#a8652c");disc(x,y,r*.84,"#d99a55");
+ for(const[dx,dy,k]of[[-.38,-.3,.17],[.33,-.38,.13],[.05,.04,.16],[-.35,.36,.13],[.42,.27,.17]])disc(x+dx*r,y+dy*r,k*r,"#4a2812")}
+const FLAKES=[...Array(90)].map(()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.03+Math.random()*.07}));
+function scenery(L){
+ const dark=L.sky!==DAY,now=performance.now()/1000;
+ const g=X.createLinearGradient(0,0,0,hz);g.addColorStop(0,L.sky[0]);g.addColorStop(1,L.sky[1]);rect(-20,-20,W+40,hz+22,g);
+ if(dark){for(let i=0;i<50;i++)disc((i*97.3)%W,(i*53.7)%(hz*.8),i%7?1:2,"#fff9");disc(W*.84,hz*.55,22,"#fff4c4");disc(W*.84-9,hz*.55-6,19,L.sky[1]+"cc")}
+ else disc(W*.84,hz*.6,24,"#fff4b0");
+ for(let i=-1;i<6;i++){const x=i*W/4.5,h=50+((i+2)*47)%60;poly([[x-W*.2,hz],[x,hz-h],[x+W*.2,hz]],dark?(i%2?"#3d5585":"#4d6a9c"):(i%2?"#8fabd0":"#a9c2e0"));poly([[x-W*.06,hz-h*.7],[x,hz-h],[x+W*.06,hz-h*.7],[x,hz-h*.76]],"#fff")}
+ for(let i=0;i*64<W+64;i++){const x=i*64+8,h=20+(i*13)%16;rect(x,hz-h,30,h,["#8a3b32","#5e4a7d","#2f6b55"][i%3]);poly([[x-5,hz-h],[x+15,hz-h-18],[x+35,hz-h]],"#fff");rect(x+6,hz-h+6,7,7,"#ffd96b");rect(x+18,hz-h+6,7,7,"#ffd96b")}
+ rect(-20,hz,W+40,H-hz+20,dark?"#cddcf2":"#eef7ff");
+ const a=proj(-1.55,90),b=proj(1.55,90),c=proj(1.55,-2.5),d=proj(-1.55,-2.5);
+ poly([[a.x,a.y],[b.x,b.y],[c.x,c.y],[d.x,d.y]],dark?"#8d9fc4":"#b9cde6");
+ const off=G.dist%4;
+ for(let z=64-off;z>-3;z-=4){
+  const red=Math.round((z+G.dist)/4)%2;
+  for(const l of[-1.55,1.55]){const p=proj(l,z),q=proj(l,z+4);line([[p.x,p.y],[q.x,q.y]],red?"#d92d3a":"#fff",10*p.s)}
+  for(const l of[-.5,.5]){const p=proj(l,z),q=proj(l,z+1.8);line([[p.x,p.y],[q.x,q.y]],"#ffffffb0",5*p.s)}
+ }
+ const o2=G.dist%6;
+ for(let z=66-o2;z>-2;z-=6){const n=Math.round((z+G.dist)/6);for(const side of[-1,1]){const p=proj(side*(2.25+((n*side*7)%5+5)%5*.18),z),s=p.s;
+  rect(p.x-7*s,p.y-22*s,14*s,22*s,"#6b4a2f");
+  for(let k=0;k<3;k++){const y=p.y-(18+k*34)*s,w=(52-k*12)*s;poly([[p.x-w,y],[p.x,y-58*s],[p.x+w,y]],"#1f6b45");poly([[p.x-w*.35,y-37*s],[p.x,y-58*s],[p.x+w*.35,y-37*s]],"#fff");
+   for(let j=-1;j<2;j++)disc(p.x+j*w*.55,y-(j?7:14)*s,5*s,BULB[(n+k+j+Math.floor(now*2)+8)%4])}
+  star(p.x,p.y-146*s,14*s,"#ffd35a")}}
+}
+function object(o){
+ const p=proj(o.lane,o.z),s=p.s*lw/110,x=p.x,y=p.y;
+ if(o.k==="gift"){rect(x-36*s,y-44*s,72*s,44*s,"#d92d3a");rect(x-41*s,y-54*s,82*s,13*s,"#f04450");rect(x-7*s,y-54*s,14*s,54*s,"#ffd35a");disc(x-12*s,y-61*s,9*s,"#ffd35a");disc(x+12*s,y-61*s,9*s,"#ffd35a")}
+ else if(o.k==="cane"){for(const d of[-1,1])rect(x+d*40*s-5*s,y-40*s,10*s,40*s,"#8a5a30");for(let i=0;i<8;i++)rect(x-48*s+i*12*s,y-42*s,12.5*s,17*s,i%2?"#fff":"#d92d3a")}
+ else if(o.k==="snowman"){disc(x,y-28*s,30*s,"#fff");disc(x,y-68*s,22*s,"#fff");disc(x,y-100*s,16*s,"#fff");rect(x-16*s,y-122*s,32*s,9*s,"#222");rect(x-11*s,y-142*s,22*s,22*s,"#222");rect(x-20*s,y-88*s,40*s,9*s,"#1f9d55");disc(x-6*s,y-103*s,2.5*s,"#222");disc(x+6*s,y-103*s,2.5*s,"#222");poly([[x,y-99*s],[x+17*s,y-95*s],[x,y-93*s]],"#ff8c1a")}
+ else if(o.k==="garland"){for(const d of[-1,1])rect(x+d*50*s-4*s,y-108*s,8*s,108*s,"#7a4a26");line([[x-50*s,y-104*s],[x,y-78*s],[x+50*s,y-104*s]],"#1f6b45",22*s);for(let i=-2;i<3;i++)disc(x+i*20*s,y-(80+Math.abs(i)*9)*s,7*s,BULB[(i+4)%4])}
+ else if(o.k==="ball"){disc(x,y-30*s,31*s,"#dceaff");disc(x-8*s,y-38*s,19*s,"#fff");const a=G.dist*1.3;for(let i=0;i<3;i++)disc(x+Math.cos(a+i*2.1)*18*s,y-30*s+Math.sin(a+i*2.1)*18*s,4*s,"#a9c2e6")}
+ else cookie(x,y-38*s,18*s)
+}
+function gates(){
+ const z=55*Math.max(0,G.left/G.T);
+ G.order.forEach((k,i)=>{const p=proj(i-1,z),s=p.s,w=lw*.9*s,h=118*s;
+  for(const x of[p.x-w/2,p.x+w/2-9*s])for(let j=0;j<8;j++)rect(x,p.y-h-18*s+j*(h+18*s)/8,9*s,(h+18*s)/8+.5,j%2?"#fff":"#d92d3a");
+  X.fillStyle="#fffaf0";X.strokeStyle="#1f7a4a";X.lineWidth=7*s;X.beginPath();X.roundRect(p.x-w/2,p.y-h-58*s,w,82*s,12*s);X.fill();X.stroke();
+  for(const d of[-9,9])disc(p.x+d*s,p.y-h-61*s,8*s,"#1f7a4a");disc(p.x,p.y-h-59*s,6*s,"#d92d3a");
+  rich(G.long?"ABC"[i]:G.q.o[k],p.x,p.y-h-17*s,26*s);
+ });
+}
+function runner(){
+ const x=W/2+G.px*lw,air=G.jy,y=gy-air,s=Math.min(1,lw/120),run=air?1.3:G.dist*1.5,sw=Math.sin(run),duck=G.duck>0&&!air;
+ X.fillStyle="#0004";X.beginPath();X.ellipse(x,gy+4,34*s*(1-air/400),9*s,0,0,7);X.fill();
+ if(G.stun&&Math.floor(G.stun*10)%2)return;
+ X.save();X.translate(x,y);X.scale(s*(duck?1.15:1),s*(duck?.55:1));
+ line([[-10,-42],[-13,-6-Math.max(0,sw)*22]],"#2b3a55",15);line([[10,-42],[13,-6-Math.max(0,-sw)*22]],"#2b3a55",15);
+ disc(-13,-5-Math.max(0,sw)*22,9,"#3b2314");disc(13,-5-Math.max(0,-sw)*22,9,"#3b2314");
+ line([[-20,-80],[-34,-56+sw*14]],"#1f7a4a",12);line([[20,-80],[34,-56-sw*14]],"#1f7a4a",12);
+ X.fillStyle="#1f7a4a";X.beginPath();X.roundRect(-24,-92,48,54,16);X.fill();rect(-24,-46,48,8,"#fff");
+ X.fillStyle="#a8632c";X.beginPath();X.roundRect(-20,-86,40,42,16);X.fill();rect(-9,-98,18,16,"#d92d3a");rect(-2,-98,4,16,"#ffd35a");
+ line([[-13,-93],[13,-93]],"#ffd35a",10);line([[8,-91],[38+sw*6,-87+Math.cos(run)*8]],"#ffd35a",9);
+ disc(0,-111,20,"#6b3f22");X.fillStyle="#d92d3a";X.beginPath();X.arc(0,-117,21,Math.PI,0);X.fill();poly([[-12,-134],[30+sw*4,-146],[14,-128]],"#d92d3a");disc(31+sw*4,-145,8,"#fff");rect(-22,-120,44,9,"#fff");
+ X.restore();
+}
+function snow(dt){for(const f of FLAKES){if(!calm){f.y=(f.y+f.v*dt)%1;f.x=(f.x+Math.sin(f.y*9+f.r)*.0004+1)%1}disc(f.x*W,f.y*H,f.r,"#ffffffcc")}}
+function draw(dt){
+ const L=LV[G.level];
+ X.setTransform(dpr,0,0,dpr,0,0);X.save();
+ if(G.shake)X.translate((Math.random()-.5)*18*G.shake,(Math.random()-.5)*18*G.shake);
+ scenery(L);
+ const list=[...G.obj].sort((a,b)=>b.z-a.z);
+ for(const o of list)if(o.z>0&&!(o.gone&&o.k==="gem"))object(o);
+ if(G.phase==="ask"&&G.mode!=="menu")gates();
+ runner();
+ for(const o of list)if(o.z<=0)object(o);
+ snow(G.mode==="tip"||G.mode==="pause"?0:dt);
+ if(G.turbo){X.strokeStyle="#fff8";X.lineWidth=2;for(let i=0;i<14;i++){const x=Math.random()<.5?Math.random()*W*.2:W-Math.random()*W*.2,y=hz+Math.random()*(H-hz);X.beginPath();X.moveTo(x,y);X.lineTo(x+(x-W/2)*.15,y+40);X.stroke()}}
+ const moving=G.mode==="play"||G.mode==="menu"||G.mode==="end";
+ for(const f of G.fx){if(moving||G.mode==="explain")f.t-=dt;
+  if(f.text){f.y-=40*dt;X.font="900 26px system-ui";X.textAlign="center";X.lineWidth=5;X.strokeStyle="#10293d";X.strokeText(f.text,f.x,f.y);X.fillStyle=f.color;X.fillText(f.text,f.x,f.y)}
+  else{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=900*dt;X.fillStyle=f.color;X.fillRect(f.x-4,f.y-4,8,8)}}
+ G.fx=G.fx.filter(f=>f.t>0);
+ X.restore();
+}
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(G.mode==="play")update(dt);else if(G.mode==="menu"&&!calm)G.dist+=6*dt;
+ draw(dt);requestAnimationFrame(frame)}
+size();menu();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
