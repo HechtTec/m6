@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bruch-Weihnacht: 10 Türchen voller Spiele</title>
+<meta name="claude:search" content="Weihnachtliches Lernspiel zu Brüchen, Dezimalbrüchen und rationalen Zahlen für die 6. Klasse Gymnasium. Zehn Level in verschiedenen Spielarten wie Schneiden, Match-3, Schleuder, Flattern, Stapeln, Schlange, Laufen, Abwehr, Labyrinth und Escape Room, jeweils mit Theorie und Tippkarten.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1d45;color:#fff;font:16px/1.45 system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;background:#ffd35a;color:#3b2200;padding:11px 18px;box-shadow:0 4px 0 #b9860f}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9860f}button:disabled{filter:grayscale(.9);opacity:.55;cursor:default}
+button.alt{background:#fff;box-shadow:0 4px 0 #9fb4cc}button.sm{font-size:.8rem;padding:6px 11px}
+#hud{position:fixed;left:0;right:0;top:0;max-width:600px;margin:0 auto;padding:8px;pointer-events:none}
+#top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800}#top button{pointer-events:auto;padding:5px 10px;box-shadow:none}
+#quest{background:#8e1b26;border:3px solid #ffd35a;border-radius:14px;padding:7px 10px;margin-top:6px;text-align:center;font-size:1.1rem;line-height:1.9;font-weight:700}
+#quest.small{font-size:.92rem}#op{background:#ffd35a;color:#3b2200;border-radius:7px;padding:1px 8px;margin-right:5px;white-space:nowrap}
+#status{text-align:center;font-size:.85rem;font-weight:700;color:#ffe9a6;min-height:1.3em;margin-top:2px}
+#tipb{position:fixed;right:8px;bottom:8px;background:#fff4dc;border:3px solid #d9363e}
+#form{position:fixed;left:0;right:0;bottom:64px;max-width:420px;margin:0 auto;padding:6px 14px;overflow:auto;text-align:center}
+.locks{font-size:1.5rem;margin:4px 0 12px}.locks span{display:inline-block;margin:2px}.locks .now{background:#ffd35a;border-radius:8px;padding:0 3px}
+#lock{background:#4a2c1a;border:6px solid #8a5a30;border-radius:18px;padding:14px}
+#lock .opt{display:block;width:100%;margin:8px 0;background:#fff8ec;color:#2a140c;line-height:2}
+input{font:inherit;font-size:1.3rem;width:130px;text-align:center;padding:8px;border-radius:10px;border:3px solid #ffd35a;user-select:text;-webkit-user-select:text}
+.frin{display:inline-flex;flex-direction:column;gap:6px;margin:0 14px 10px;vertical-align:middle}.frin i{height:4px;background:#fff}.frin input{width:90px}
+#ov{position:fixed;inset:0;display:flex;overflow:auto;padding:12px;background:#08142f9c}
+#box{margin:auto;width:100%;max-width:420px;background:#0f4a34fa;border:4px solid #ffd35a;border-radius:22px;padding:16px;text-align:center;box-shadow:0 0 0 4px #d9363e}
+#box.wide{max-width:640px}h1{margin:0;color:#ffd35a;font-size:1.8rem;line-height:1.15}h2{margin:0 0 6px;color:#ffd35a}h3{margin:14px 0 4px}p{margin:8px 0}small{color:#cfe6da}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.doors button{display:flex;flex-direction:column;align-items:center;gap:1px;background:#c22c36;color:#fff;border:2px dashed #ffd35a;padding:6px 3px;box-shadow:0 4px 0 #7c141c;min-height:118px}
+.doors button:last-child{grid-column:1/-1;min-height:0}
+.doors button.g{background:#1b7a4f;box-shadow:0 4px 0 #0b4a2e}.doors b{color:#ffd35a;font-size:1.2rem}.doors span{font-size:1.7rem}.doors small{color:#fff;font-size:.7rem;line-height:1.2;hyphens:auto}.doors em{font-style:normal;font-size:.7rem}
+.ex,.tip,.task{background:#fff4dc;color:#3b1d10;border-radius:12px;padding:9px 11px;line-height:2.3}.ex{font-weight:700}
+.tip{border:4px dashed #d9363e;display:flex;gap:10px;align-items:center;text-align:left;margin:10px 0}.elf{font-size:2.6rem}
+.big{font-size:2.4rem}.nw{white-space:nowrap}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 3px}.f>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.per{text-decoration:overline;text-decoration-thickness:2px}.pic{vertical-align:middle;margin:0 4px}
+details{text-align:left;margin:8px 0;background:#ffffff17;border-radius:12px;padding:8px 10px;user-select:text;-webkit-user-select:text}summary{cursor:pointer;font-weight:800}
+.task{margin:8px 0}.sol{color:#0d6b38}.hint{font-size:.85rem;color:#6b4a2a}.goal{font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden><div id="top"><span id="hearts"></span><span id="count"></span><span><button id="snd" aria-label="Ton an oder aus">🔊</button> <button id="pause" aria-label="Pause">❚❚</button></span></div><div id="quest"><span id="op"></span><span id="qt"></span></div><div id="status" role="status"></div></div>
+<div id="form" hidden></div>
+<button id="tipb" hidden>💡 Tippkarte</button>
+<div id="ov"><div id="box"></div></div>
+<script>
+// Markup: {Z/N} Bruch, {G Z/N} gemischte Zahl, [ziffern] Periode, §P3/8 Kreisbild, §B2/5 Streifenbild
+const T=(a,op,q,extra,way,tip)=>Object.assign({a,op,q,way,tip},extra);
+const C=(good,...bad)=>({good,bad});
+const LEVELS=[
+{name:"Plätzchen-Ninja",icon:"🍪",topic:"Bruchteile und Anteile",like:"Fruit Ninja",
+goal:"Die Schülerinnen und Schüler bestimmen Anteile und Bruchteile, veranschaulichen sie mit Flächendiagrammen, berechnen das Ganze und deuten Prozentangaben als Brüche.",
+theory:[["Anteil","Der <b>Nenner</b> sagt, in wie viele <b>gleich große</b> Teile das Ganze zerlegt ist. Der <b>Zähler</b> sagt, wie viele davon gemeint sind.","§P3/4 zeigt {3/4}"],
+["Bruchteil berechnen","Erst durch den Nenner teilen, dann mit dem Zähler malnehmen.<br><b>Prozent</b> bedeutet Hundertstel.","{2/3} von 12: 12 : 3 = 4, dann 4 · 2 = 8<br>{1/2} = {50/100} = 50 %"]],
+how:"Plätzchen fliegen durch die Luft. <b>Wische durch das richtige</b> (oder tippe es an). Die anderen lässt du fliegen.",
+tasks:[
+T("I","Gib an","den gefärbten Anteil: §P3/8",C("{3/8}","{3/5}","{5/8}","{8/3}"),"3 von 8 gleich großen Teilen sind gefärbt: {3/8}.","Zähle zuerst alle Teile (Nenner), dann die gefärbten (Zähler)."),
+T("I","Bestimme","das Bild, das den Anteil {2/3} zeigt.",C("§P2/3","§P1/3","§P2/5","§P3/4"),"Das Bild mit 3 gleich großen Teilen, von denen 2 gefärbt sind.","Das Ganze muss in 3 Teile zerlegt sein."),
+T("I","Berechne","{1/4} von 20 Plätzchen.",C("5","4","15","80"),"20 : 4 = 5","Teile die 20 Plätzchen in 4 gleich große Gruppen."),
+T("II","Bestimme","den vollständig gekürzten Anteil: 12 von 30 Kugeln sind rot.",C("{2/5}","{2/3}","{5/2}","{1/12}"),"{12/30} = {2/5}","Schreibe „rote Kugeln durch alle Kugeln“ und kürze dann."),
+T("II","Gib an","{1/4} als Prozentangabe.",C("25 %","14 %","4 %","40 %"),"{1/4} = {25/100} = 25 %","Erweitere den Bruch auf den Nenner 100."),
+T("III","Bestimme","das Ganze: {3/4} der Plätzchen sind 18 Stück. Wie viele sind es insgesamt?",C("24","27","72","21"),"{1/4} sind 18 : 3 = 6, also ist das Ganze 4 · 6 = 24.","Wie viele Plätzchen sind {1/4}? Schließe dann auf {4/4}.")]},
+
+{name:"Kugelzauber",icon:"🔮",topic:"Kürzen und Erweitern",like:"Candy Crush",
+goal:"Die Schülerinnen und Schüler erzeugen durch Erweitern und Kürzen wertgleiche Brüche und erkennen sie wieder.",
+theory:[["Erweitern","Zähler und Nenner werden mit <b>derselben Zahl multipliziert</b>. Die Einteilung wird feiner, der Wert bleibt gleich.","{1/2} = {3/6} (erweitert mit 3)<br>§B1/2 §B3/6"],
+["Kürzen","Zähler und Nenner werden durch <b>dieselbe Zahl geteilt</b>. Vollständig gekürzt ist ein Bruch, wenn es keinen gemeinsamen Teiler mehr gibt.","{12/18} = {2/3} (gekürzt mit 6)"]],
+how:"<b>Tausche zwei Nachbarkugeln</b> (erst die eine, dann die andere antippen, oder wischen). Lege <b>drei Kugeln mit dem gesuchten Wert</b> in eine Reihe oder Spalte. Du hast 6 Züge.",
+tasks:[
+T("I","Erweitere","{1/2}: Lege drei Kugeln mit diesem Wert in eine Reihe.",{val:[1,2],good:["{2/4}","{3/6}","{5/10}"],bad:["{2/3}","{3/4}","{4/6}","{5/12}","{2/5}","{3/7}"]},"{2/4} = {3/6} = {5/10} = {1/2}","Bei Brüchen mit dem Wert {1/2} ist der Zähler genau die Hälfte des Nenners."),
+T("I","Kürze","und lege drei Kugeln mit dem Wert {2/3} in eine Reihe.",{val:[2,3],good:["{4/6}","{6/9}","{10/15}"],bad:["{4/8}","{6/12}","{9/12}","{3/2}","{8/10}","{10/16}"]},"{4/6} = {6/9} = {10/15} = {2/3}","Kürze jede Kugel im Kopf. Welche ergibt {2/3}?"),
+T("I","Kürze","und lege drei Kugeln mit dem Wert {3/4} in eine Reihe.",{val:[3,4],good:["{6/8}","{9/12}","{15/20}"],bad:["{6/9}","{9/15}","{12/15}","{4/3}","{8/12}","{15/25}"]},"{6/8} = {9/12} = {15/20} = {3/4}","Kürze mit 2, 3 oder 5 und vergleiche mit {3/4}."),
+T("II","Erweitere","{2/5} mit 3, 4 und 7. Lege die drei Ergebnisse in eine Reihe.",{val:[2,5],good:["{6/15}","{8/20}","{14/35}"],bad:["{5/8}","{6/10}","{8/25}","{14/30}","{9/15}","{5/20}"]},"{2/5} = {6/15} = {8/20} = {14/35}","Multipliziere Zähler und Nenner nacheinander mit 3, 4 und 7."),
+T("II","Kürze","vollständig: Gesucht sind drei Kugeln mit dem Wert {4/7}.",{val:[4,7],good:["{8/14}","{12/21}","{20/35}"],bad:["{8/15}","{12/24}","{16/21}","{7/4}","{20/28}","{12/28}"]},"{8/14} = {12/21} = {20/35} = {4/7}","Teile Zähler und Nenner durch 2, 3 oder 5 und prüfe, ob {4/7} entsteht."),
+T("III","Bestimme","drei Kugeln, die denselben Wert wie {18/30} haben.",{val:[3,5],good:["{6/10}","{9/15}","{12/20}"],bad:["{8/10}","{12/18}","{15/27}","{9/18}","{21/30}","{6/15}"]},"{18/30} = {3/5} = {6/10} = {9/15} = {12/20}","Kürze zuerst {18/30} vollständig.")]},
+
+{name:"Schneeball-Schleuder",icon:"❄️",topic:"Brüche als Quotienten an der Zahlengerade",like:"Angry Birds",
+goal:"Die Schülerinnen und Schüler deuten Brüche als Quotienten und stellen positive und negative Bruchzahlen an der Zahlengeraden dar.",
+theory:[["Bruch = Quotient","Der Bruchstrich bedeutet <b>geteilt durch</b>.","3 : 4 = {3/4}<br>7 : 3 = {7/3} = {2 1/3}"],
+["An der Zahlengerade","Der Nenner sagt, in wie viele Teile jede Einheit zerlegt ist. Der Zähler sagt, wie viele Schritte du von 0 aus gehst. Negative Zahlen liegen <b>links</b> von der 0.","{5/4}: fünf Viertelschritte nach rechts"]],
+how:"<b>Ziehe die Schleuder zurück</b> (nach links unten fliegt der Ball nach rechts). Das Fadenkreuz zeigt die Landestelle. Loslassen zum Werfen. Tastatur: ← → und Leertaste.",
+tasks:[
+T("I","Markiere","{3/4} auf der Zahlengeraden.",{min:0,max:2,d:4,val:[3,4]},"Drei Viertelschritte von 0 nach rechts.","Jede Einheit ist in 4 Teile zerlegt. Zähle von 0 aus 3 Teile."),
+T("I","Markiere","den Quotienten 6 : 5.",{min:0,max:2,d:5,val:[6,5]},"6 : 5 = {6/5} = {1 1/5}","Schreibe 6 : 5 als Bruch. Ist er größer als 1?"),
+T("I","Markiere","den Quotienten 7 : 3.",{min:0,max:4,d:3,val:[7,3]},"7 : 3 = {7/3} = {2 1/3}","Wie oft passt 3 ganz in 7? Was bleibt übrig?"),
+T("II","Markiere","den Quotienten 11 : 8.",{min:0,max:2,d:8,val:[11,8]},"11 : 8 = {11/8} = {1 3/8}","Gehe zuerst zur 1 und dann noch die restlichen Achtel weiter."),
+T("II","Markiere","den Quotienten 10 : 4. Achtung: Die Gerade ist in Halbe geteilt.",{min:0,max:4,d:2,val:[10,4]},"10 : 4 = {10/4} = {5/2} = {2 1/2}","Kürze den Bruch, bis er zur Einteilung passt."),
+T("II","Markiere","die Zahl −{2/3}.",{min:-2,max:1,d:3,val:[-2,3]},"Zwei Drittelschritte von 0 nach links.","Das Minuszeichen bedeutet: von der 0 aus nach links."),
+T("III","Markiere","die Zahl −{9/4}.",{min:-3,max:0,d:4,val:[-9,4]},"−{9/4} = −{2 1/4}: links von −2 noch ein Viertelschritt.","Schreibe als gemischte Zahl. Zwischen welchen ganzen Zahlen liegt sie?")]},
+
+{name:"Rentierflug",icon:"🦌",topic:"Vergleichen von Brüchen",like:"Flappy Bird",
+goal:"Die Schülerinnen und Schüler vergleichen und ordnen Brüche und wählen dafür geeignete Strategien.",
+theory:[["Gleicher Nenner oder Zähler","Bei <b>gleichem Nenner</b> ist der Bruch mit dem größeren Zähler größer. Bei <b>gleichem Zähler</b> ist der Bruch mit dem <b>kleineren</b> Nenner größer.","{5/7} ist größer als {3/7}<br>{2/3} ist größer als {2/5}"],
+["Weitere Strategien","Bringe die Brüche auf den <b>Hauptnenner</b> oder vergleiche mit {1/2} oder 1. Bei negativen Zahlen ist die Zahl größer, die <b>weiter rechts</b> liegt, also näher an 0.","{3/4} = {6/8}, also größer als {5/8}<br>−{1/4} ist größer als −{3/4}"]],
+how:"<b>Tippe</b> (oder Leertaste), damit das Rentier steigt. Fliege durch das Tor mit der richtigen Antwort. Es geht erst los, wenn du tippst.",
+tasks:[
+T("I","Vergleiche","und fliege durch den größeren Bruch.",C("{5/7}","{3/7}"),"Gleicher Nenner: 5 Siebtel sind mehr als 3 Siebtel.","Die Nenner sind gleich. Schau auf die Zähler."),
+T("I","Vergleiche","und fliege durch den größeren Bruch.",C("{2/3}","{2/5}"),"Gleicher Zähler: Drittel sind größer als Fünftel.","Welche Stücke sind größer: Drittel oder Fünftel?"),
+T("I","Vergleiche","und fliege durch den größeren Bruch.",C("{3/4}","{5/8}"),"{3/4} = {6/8}, und {6/8} ist größer als {5/8}.","Erweitere {3/4} auf Achtel."),
+T("II","Bestimme","den kleinsten Bruch.",C("{3/5}","{2/3}","{7/10}"),"Auf Dreißigstel: {18/30}, {20/30}, {21/30}.","Der Hauptnenner von 3, 5 und 10 ist 30."),
+T("II","Bestimme","den größten Bruch. Vergleiche mit {1/2}.",C("{7/12}","{4/9}","{5/11}"),"Nur {7/12} ist größer als {1/2}.","Ist der Zähler mehr oder weniger als die Hälfte des Nenners?"),
+T("III","Bestimme","den Bruch, der am nächsten an 1 liegt.",C("{9/10}","{7/8}","{5/6}"),"Bis 1 fehlen {1/10}, {1/8} und {1/6}. {1/10} ist am kleinsten.","Überlege bei jedem Bruch: Wie viel fehlt bis 1?"),
+T("III","Bestimme","die größte Zahl.",C("−{2/3}","−{3/4}","−{5/6}"),"−{2/3} liegt auf der Zahlengeraden am weitesten rechts.","Welche Zahl liegt am nächsten an der 0?")]},
+
+{name:"Stellenwert-Stapel",icon:"🎁",topic:"Dezimalbrüche",like:"Tetris",
+goal:"Die Schülerinnen und Schüler stellen Dezimalbrüche in der erweiterten Stellenwerttafel dar und runden sie.",
+theory:[["Stellenwerttafel","Nach dem Komma folgen <b>Zehntel (z)</b>, <b>Hundertstel (h)</b> und <b>Tausendstel (t)</b>.","0,305 = 3 z + 0 h + 5 t = {305/1000}"],
+["Runden","Schau auf die Stelle <b>rechts</b> von der Rundungsstelle: 0 bis 4 abrunden, 5 bis 9 aufrunden.","2,347 auf Hundertstel: 2,35"]],
+how:"Zahlenpakete fallen herab. <b>Schiebe jedes in die richtige Spalte</b> (◀ ▶, ▼ lässt es schnell fallen). Auch Nullen gehören dazu!",
+tasks:[
+T("I","Stelle dar","3 Zehntel und 5 Hundertstel.",{num:"0,35"},"0 E, 3 z, 5 h: 0,35","Ganze gibt es keine. Vergiss die 0 bei den Einern nicht."),
+T("I","Stelle dar","1 Einer und 4 Hundertstel.",{num:"1,04"},"1 E, 0 z, 4 h: 1,04","Zehntel werden nicht genannt. Was kommt dann dorthin?"),
+T("I","Stelle dar","{27/100} als Dezimalbruch.",{num:"0,27"},"{27/100} = 2 z + 7 h = 0,27","27 Hundertstel sind 2 Zehntel und 7 Hundertstel."),
+T("II","Stelle dar","{47/1000} als Dezimalbruch.",{num:"0,047"},"{47/1000} = 4 h + 7 t = 0,047","Der Nenner 1000 bedeutet: drei Stellen nach dem Komma."),
+T("II","Stelle dar","2 Einer, 5 Tausendstel und 6 Zehntel.",{num:"2,605"},"2 E, 6 z, 0 h, 5 t: 2,605","Ordne die Angaben zuerst nach E, z, h, t."),
+T("III","Runde","3,4962 auf Hundertstel und stelle das Ergebnis dar.",{num:"3,50"},"Die Tausendstelziffer ist 6, also aufrunden: 3,50","Aus 9 Hundertsteln werden 10 Hundertstel, also 1 Zehntel mehr.")]},
+
+{name:"Lichterketten-Schlange",icon:"🐍",topic:"Vergleichen von Dezimalbrüchen",like:"Snake",
+goal:"Die Schülerinnen und Schüler vergleichen und ordnen Dezimalbrüche und begründen die Größer-Kleiner-Relation anhand der Stellen.",
+theory:[["Stelle für Stelle","Vergleiche zuerst die <b>Ganzen</b>, dann die <b>Zehntel</b>, dann die <b>Hundertstel</b>. Die Länge der Zahl sagt nichts über ihre Größe.","0,4 ist größer als 0,35, denn 4 z sind mehr als 3 z"],
+["Trick: Nullen anhängen","Hänge Nullen an, bis alle Zahlen gleich viele Stellen haben. Negative Zahlen sind kleiner als positive.","0,4 = 0,40<br>−0,55 ist kleiner als −0,5"]],
+how:"Steuere die Lichterkette durch <b>Wischen</b> oder Antippen in die gewünschte Richtung (oder Pfeiltasten). Sammle die Zahlen <b>in der verlangten Reihenfolge</b>. An den Rändern kommst du gegenüber wieder heraus.",
+tasks:[
+T("I","Ordne","die Zahlen. Beginne mit der kleinsten.",{order:["0,2","0,5","0,8","0,9"]},"0,2 – 0,5 – 0,8 – 0,9","Vergleiche die Zehntel."),
+T("I","Ordne","die Zahlen. Beginne mit der kleinsten.",{order:["0,09","0,35","0,4","0,53"]},"0,09 – 0,35 – 0,40 – 0,53","Hänge an 0,4 eine Null an: 0,40."),
+T("II","Ordne","die Zahlen. Beginne mit der größten.",{order:["1,22","1,2","1,02","1,002"]},"1,220 – 1,200 – 1,020 – 1,002","Schreibe alle Zahlen mit drei Stellen nach dem Komma."),
+T("II","Ordne","die Zahlen. Beginne mit der kleinsten.",{order:["3,041","3,14","3,4","3,401"]},"3,041 – 3,140 – 3,400 – 3,401","Die Ganzen sind gleich. Vergleiche zuerst die Zehntel."),
+T("II","Ordne","die Zahlen. Beginne mit der größten.",{order:["0,707","0,7","0,69","0,077"]},"0,707 – 0,700 – 0,690 – 0,077","Ergänze Nullen, bis jede Zahl drei Nachkommastellen hat."),
+T("III","Ordne","die Zahlen. Beginne mit der kleinsten.",{order:["−0,55","−0,5","0,05","0,5"]},"−0,55 – −0,50 – 0,05 – 0,50","Denke an die Zahlengerade: Was liegt ganz links?")]},
+
+{name:"Geschenke-Lauf",icon:"🏃",topic:"Brüche und Dezimalzahlen umwandeln",like:"Subway Surfers",
+goal:"Die Schülerinnen und Schüler wandeln Brüche in endliche Dezimalbrüche um und umgekehrt, bei passenden Zahlen im Kopf.",
+theory:[["Bruch → Dezimalzahl","Erweitere oder kürze auf den Nenner <b>10, 100 oder 1000</b>. Oder dividiere Zähler durch Nenner.","{3/5} = {6/10} = 0,6<br>{1/8} = {125/1000} = 0,125"],
+["Dezimalzahl → Bruch","Lies den Stellenwert der letzten Ziffer, schreibe den Bruch auf und <b>kürze</b>.","0,45 = {45/100} = {9/20}"]],
+how:"Laufe und <b>wechsle die Spur</b> (wischen, tippen, ← →). Springe über Pakete (hochwischen, ↑), ducke dich unter Lichterketten (runterwischen, ↓). Dann durch das richtige Tor. Mit ↓ gibst du am Tor Turbo.",
+tasks:[
+T("I","Wandle um","{7/10} in eine Dezimalzahl.",C("0,7","7,1","0,07"),"7 Zehntel = 0,7","Der Nenner 10 bedeutet: eine Stelle nach dem Komma."),
+T("I","Wandle um","{3/4} in eine Dezimalzahl.",C("0,75","0,34","3,4"),"{3/4} = {75/100} = 0,75","Erweitere auf den Nenner 100."),
+T("I","Wandle um","0,6 in einen gekürzten Bruch.",C("{3/5}","{1/6}","{3/50}"),"0,6 = {6/10} = {3/5}","Die 6 steht an der Zehntelstelle."),
+T("II","Wandle um","{9/20} in eine Dezimalzahl.",C("0,45","0,92","0,29"),"{9/20} = {45/100} = 0,45","Mit welcher Zahl wird aus 20 eine 100?"),
+T("II","Wandle um","1,25 in eine gemischte Zahl.",C("{1 1/4}","{1 1/25}","{12/5}"),"1,25 = 1 + {25/100} = {1 1/4}","Die 1 sind die Ganzen. Wandle nur 0,25 um."),
+T("II","Wandle um","{3/8} in eine Dezimalzahl.",C("0,375","3,8","0,38"),"{3/8} = {375/1000} = 0,375","Erweitere mit 125 auf Tausendstel."),
+T("III","Wandle um","0,045 in einen vollständig gekürzten Bruch.",C("{9/200}","{9/20}","{9/2000}"),"0,045 = {45/1000} = {9/200}","Die letzte Ziffer steht an der Tausendstelstelle.")]},
+
+{name:"Schneeflocken-Abwehr",icon:"🚀",topic:"Periodische Dezimalbrüche",like:"Space Invaders",
+goal:"Die Schülerinnen und Schüler schreiben Brüche als periodische Dezimalbrüche, stellen rein periodische Dezimalbrüche der Periodenlänge eins als Bruch dar und entscheiden mit der Primfaktorzerlegung des Nenners, ob ein Bruch endlich ist.",
+theory:[["Periode","Geht die Division nie auf, wiederholen sich Ziffern. Diese <b>Periode</b> wird überstrichen.","1 : 3 = 0,333… = 0,[3]<br>{5/6} = 0,8333… = 0,8[3]"],
+["Zurück zum Bruch","Bei einer Ziffer direkt nach dem Komma gilt: <b>Ziffer durch 9</b>.","0,[1] = {1/9}<br>0,[5] = {5/9}"],
+["Endlich oder periodisch?","Kürze vollständig und zerlege den Nenner in Primfaktoren. Nur <b>2 und 5</b>: endlich. Sonst periodisch.","{3/40}: 40 = 2·2·2·5, endlich<br>{1/15}: 15 = 3·5, periodisch"]],
+how:"<b>Tippe auf die Schneeflocke</b> mit der richtigen Antwort, dann schießt deine Kanone (oder ← → und Leertaste). Erwische sie, bevor die Flocken unten sind.",
+tasks:[
+T("I","Gib an","die Kurzschreibweise für 0,3333…",C("0,[3]","0,3","0,33"),"Die 3 wiederholt sich: 0,[3]","Der Strich steht über der Ziffer, die sich immer wiederholt."),
+T("I","Wandle um","{2/3} in eine Dezimalzahl.",C("0,[6]","0,6","0,[7]"),"2 : 3 = 0,666… = 0,[6]","Dividiere 2 durch 3 schriftlich und achte auf den Rest."),
+T("I","Wandle um","0,[4] in einen Bruch.",C("{4/9}","{2/5}","{1/4}"),"0,[4] = {4/9}","Denke an 0,[1] = {1/9}."),
+T("II","Wandle um","{1/6} in eine Dezimalzahl.",C("0,1[6]","0,[16]","0,16"),"1 : 6 = 0,1666… = 0,1[6]","Welche Ziffer wiederholt sich wirklich, und welche kommt nur einmal?"),
+T("II","Bestimme","den exakten Wert: Der Rechner zeigt für 5 : 9 die Anzeige 0,5555555556.",C("0,[5]","0,5555555556","0,6"),"Der Rechner rundet die letzte Stelle. Exakt ist 0,[5].","Ein Rechner kann nur endlich viele Stellen anzeigen."),
+T("II","Vergleiche","und bestimme die größte Zahl.",C("0,[6]","0,66","0,606"),"0,[6] = 0,666… ist größer als 0,660 und 0,606.","Schreibe von jeder Zahl die ersten drei Nachkommastellen auf."),
+T("III","Entscheide","dich: Welcher Bruch ergibt einen periodischen Dezimalbruch?",C("{5/12}","{3/8}","{7/20}","{9/15}"),"12 = 2·2·3 enthält die 3. Achtung: {9/15} = {3/5} ist endlich.","Kürze zuerst und zerlege dann den Nenner in Primfaktoren."),
+T("III","Wandle um","{5/11} in eine Dezimalzahl.",C("0,[45]","0,4[5]","0,[54]"),"5 : 11 = 0,454545… = 0,[45]","Dividiere, bis sich ein Rest wiederholt.")]},
+
+{name:"Wichtel-Labyrinth",icon:"🧝",topic:"Rationale Zahlen",like:"Pac-Man",
+goal:"Die Schülerinnen und Schüler setzen natürliche, ganze und rationale Zahlen zueinander in Beziehung, benennen Unterschiede und ordnen positive und negative Zahlen an der Zahlengeraden ein.",
+theory:[["Zahlenmengen","<b>ℕ</b> natürliche Zahlen: 1, 2, 3, …<br><b>ℤ</b> ganze Zahlen: …, −2, −1, 0, 1, 2, …<br><b>ℚ</b> rationale Zahlen: alle Zahlen, die man als Bruch ganzer Zahlen schreiben kann, auch negative.","Jede natürliche Zahl ist auch eine ganze Zahl, jede ganze Zahl ist auch eine rationale Zahl."],
+["Versteckte ganze Zahlen","Schau nicht nur auf die Schreibweise: Manche Brüche sind in Wahrheit ganze Zahlen. Auch endliche und periodische Dezimalbrüche sind rationale Zahlen.","{8/4} = 2<br>−0,5 = −{1/2}<br>0,[3] = {1/3}"],
+["Zahlengerade und Gegenzahl","Negative Zahlen liegen links von der 0. Je weiter <b>links</b> eine Zahl liegt, desto <b>kleiner</b> ist sie. Die Gegenzahl liegt gleich weit von 0 entfernt auf der anderen Seite.","−2 ist kleiner als −1<br>Gegenzahl von {1/2}: −{1/2}"]],
+how:"Führe den Wichtel durch den Wald (<b>wischen</b>, antippen oder Pfeiltasten). <b>Sammle alle passenden Zahlen.</b> Vor einer Zahl bleibt er stehen: Wische noch einmal, um sie einzusammeln. Weiche dem Frostgeist aus, er klaut Kekse.",
+tasks:[
+T("I","Bestimme","alle natürlichen Zahlen und sammle sie ein.",{good:["3","12","25"],bad:["−4","0,5","{2/5}"]},"3, 12 und 25 sind Zahlen zum Zählen.","Natürliche Zahlen sind die Zahlen, mit denen du zählst."),
+T("I","Bestimme","alle ganzen Zahlen.",{good:["−5","0","8"],bad:["{3/4}","−1,5","2,5"]},"−5, 0 und 8 haben keinen Bruchteil.","Ganze Zahlen dürfen negativ sein, aber keine Nachkommastellen haben."),
+T("I","Gib an","alle negativen Zahlen.",{good:["−7","−{2/3}","−0,1"],bad:["4","0","{1/5}"]},"Negative Zahlen sind kleiner als 0. Die 0 selbst ist weder positiv noch negativ.","Achte auf das Vorzeichen. Wo liegt die Zahl auf der Zahlengeraden?"),
+T("II","Bestimme","die Gegenzahl von −{3/4}.",{good:["{3/4}"],bad:["−{3/4}","{4/3}","−{4/3}"]},"Die Gegenzahl hat das andere Vorzeichen: {3/4}","Spiegle die Zahl an der 0. Der Bruch wird dabei nicht umgedreht."),
+T("II","Vergleiche","und sammle alle Zahlen, die kleiner als −1 sind.",{good:["−2","−{3/2}","−1,01"],bad:["−0,9","−{1/2}","0"]},"−2, −{3/2} und −1,01 liegen links von −1.","Kleiner heißt: auf der Zahlengeraden weiter links."),
+T("II","Untersuche","die Zahlen und sammle alle ganzen Zahlen.",{good:["{8/4}","−{9/3}","0"],bad:["{9/4}","−{7/2}","0,8"]},"{8/4} = 2 und −{9/3} = −3. Auch 0 ist eine ganze Zahl.","Geht die Division Zähler durch Nenner ohne Rest auf?"),
+T("III","Bestimme","alle Zahlen, die zwischen −{1/2} und {1/4} liegen.",{good:["−0,4","0","{1/5}"],bad:["−{3/4}","0,3","{1/2}"]},"In Dezimalschreibweise: zwischen −0,5 und 0,25 liegen −0,4, 0 und 0,2.","Schreibe die Grenzen als Dezimalzahlen."),
+T("III","Entscheide","dich: Sammle alle rationalen Zahlen, die keine ganzen Zahlen sind.",{good:["{5/2}","−0,75","0,[3]"],bad:["−6","{12/4}","0"]},"{5/2}, −0,75 und 0,[3] haben einen Bruchteil. {12/4} = 3 ist ganz.","Prüfe jede Zahl: Kann man sie ohne Bruch und ohne Komma schreiben?")]},
+
+{name:"Flucht aus der Werkstatt",icon:"🔐",topic:"Finale: alle Themen",like:"Escape Room",
+goal:"Die Schülerinnen und Schüler wenden alle Inhalte vernetzt an, begründen und überprüfen Aussagen.",
+theory:[["Das hast du gelernt","Anteile · Kürzen und Erweitern · Quotient und Zahlengerade · Vergleichen · Dezimalbrüche · Umwandeln · Perioden · Rationale Zahlen","{3/4} = {75/100} = 0,75 = 75 %"]],
+how:"Du bist in der Weihnachtswerkstatt eingeschlossen! <b>Löse alle zehn Schlösser</b>, um die Tür zu öffnen und die Geschenke zu retten.",
+tasks:[
+T("I","Berechne","{3/8} von 48 Geschenken.",{kind:"num",ans:[18,1]},"48 : 8 = 6 und 6 · 3 = 18","Teile zuerst durch den Nenner."),
+T("I","Kürze","den Bruch {42/56} vollständig.",{kind:"frac",ans:[3,4],red:1},"{42/56} = {6/8} = {3/4}","42 und 56 sind beide durch 7 teilbar. Geht danach noch mehr?"),
+T("I","Bestimme","den Quotienten 9 : 4 als Dezimalzahl.",{kind:"num",ans:[9,4]},"9 : 4 = {9/4} = 2,25","9 : 4 sind 2 Ganze und 1 Viertel."),
+T("II","Wandle um","{7/25} in eine Dezimalzahl.",{kind:"num",ans:[7,25]},"{7/25} = {28/100} = 0,28","Erweitere auf Hundertstel."),
+T("II","Vergleiche","und bestimme die größte Zahl.",{kind:"mc",o:["0,4[5]","0,45","{4/9}"]},"0,4555… ist größer als 0,45 und 0,444…","Wandle alle drei in Dezimalzahlen um."),
+T("II","Wandle um","0,[7] in einen Bruch.",{kind:"frac",ans:[7,9]},"0,[7] = {7/9}","Eine Periodenziffer direkt nach dem Komma: durch 9."),
+T("III","Bestimme","die Zahl genau in der Mitte zwischen {1/4} und {1/2} als Bruch.",{kind:"frac",ans:[3,8]},"{1/4} = {2/8} und {1/2} = {4/8}. In der Mitte liegt {3/8}.","Erweitere beide Brüche auf Achtel."),
+T("III","Begründe","deine Wahl: Warum ist {7/12} als Dezimalbruch periodisch?",{kind:"mc",o:["Der Nenner 12 = 2·2·3 enthält den Primfaktor 3.","Der Nenner 12 ist eine gerade Zahl.","Der Zähler 7 ist eine Primzahl."]},"{7/12} ist vollständig gekürzt und 12 enthält außer 2 auch die 3.","Welche Primfaktoren darf der Nenner eines endlichen Dezimalbruchs haben?"),
+T("III","Überprüfe","die Aussage: „0,12 ist größer als 0,9, weil 12 größer als 9 ist.“",{kind:"mc",o:["Falsch: 0,9 sind 90 Hundertstel, 0,12 nur 12 Hundertstel.","Richtig: 0,12 hat mehr Stellen.","Falsch: Beide Zahlen sind gleich groß."]},"0,90 ist größer als 0,12.","Hänge an 0,9 eine Null an."),
+T("III","Überprüfe","die Aussagen: Welche ist wahr?",{kind:"mc",o:["Jede ganze Zahl ist auch eine rationale Zahl.","Jede rationale Zahl ist auch eine ganze Zahl.","−{1/2} ist kleiner als −1."]},"Jede ganze Zahl lässt sich als Bruch schreiben, zum Beispiel −3 = −{3/1}.","Suche für jede Aussage ein Gegenbeispiel.")]}
+];
+const $=s=>document.querySelector(s), cv=$("#c"), X=cv.getContext("2d");
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const HEARTS=5;
+
+/* ---------- Darstellung: Brüche, Perioden, Bilder ---------- */
+function pieSVG(z,n){let s="";for(let i=0;i<n;i++){const a=i/n*2*Math.PI-Math.PI/2,b=(i+1)/n*2*Math.PI-Math.PI/2;s+=`<path d="M20 20L${20+18*Math.cos(a)} ${20+18*Math.sin(a)}A18 18 0 0 1 ${20+18*Math.cos(b)} ${20+18*Math.sin(b)}Z" fill="${i<z?"#d9363e":"#fff"}" stroke="#3b1d10" stroke-width="1.5"/>`}return`<svg class="pic" viewBox="0 0 40 40" width="46" height="46" role="img" aria-label="Kreisbild">${s}</svg>`}
+function barSVG(z,n){let s="";for(let i=0;i<n;i++)s+=`<rect x="${1+i*60/n}" y="1" width="${60/n}" height="16" fill="${i<z?"#d9363e":"#fff"}" stroke="#3b1d10" stroke-width="1.5"/>`;return`<svg class="pic" viewBox="0 0 62 18" width="78" height="23" role="img" aria-label="Streifenbild">${s}</svg>`}
+const H=s=>s.replace(/§([PB])(\d+)\/(\d+)/g,(m,k,z,n)=>(k==="P"?pieSVG:barSVG)(+z,+n))
+ .replace(/\{(?:(\d+) )?(\d+)\/(\d+)\}/g,(m,g,z,n)=>`<span class="nw">${g||""}<span class="f"><span>${z}</span><span>${n}</span></span></span>`)
+ .replace(/\[(\d+)\]/g,'<span class="per">$1</span>');
+function tokens(str){const out=[];const re=/§([PB])(\d+)\/(\d+)|\{(?:(\d+) )?(\d+)\/(\d+)\}|\[(\d+)\]/g;let i=0,m;
+ while((m=re.exec(str))){if(m.index>i)out.push({t:str.slice(i,m.index)});if(m[1])out.push({pic:m[1],z:+m[2],n:+m[3]});else if(m[7])out.push({per:m[7]});else out.push({g:m[4],z:m[5],n:m[6]});i=re.lastIndex}
+ if(i<str.length)out.push({t:str.slice(i)});return out}
+function rich(str,x,y,s,color="#2a140c"){
+ const tk=tokens(str),f=k=>X.font=`800 ${k}px system-ui,sans-serif`;
+ const width=t=>{if(t.pic)return t.pic==="P"?s*2.5:s*3.6;f(s);if(t.t!=null)return X.measureText(t.t).width;if(t.per)return X.measureText(t.per).width;return Math.max(X.measureText(t.z).width,X.measureText(t.n).width)+s*.3+(t.g?X.measureText(t.g).width+s*.15:0)};
+ let cx=x-tk.reduce((a,t)=>a+width(t),0)/2;X.textAlign="center";X.textBaseline="middle";
+ for(const t of tk){const w=width(t);f(s);X.fillStyle=color;
+  if(t.t!=null)X.fillText(t.t,cx+w/2,y);
+  else if(t.per){X.fillText(t.per,cx+w/2,y);X.fillRect(cx+1,y-s*.62,w-2,Math.max(2,s*.1))}
+  else if(t.pic==="P"){const r=s*1.2,mx=cx+w/2;for(let i=0;i<t.n;i++){X.beginPath();X.moveTo(mx,y);X.arc(mx,y,r,i/t.n*6.2832-1.5708,(i+1)/t.n*6.2832-1.5708);X.closePath();X.fillStyle=i<t.z?"#d9363e":"#fff";X.fill();X.strokeStyle="#3b1d10";X.lineWidth=1.5;X.stroke()}}
+  else if(t.pic==="B"){for(let i=0;i<t.n;i++){X.fillStyle=i<t.z?"#d9363e":"#fff";X.fillRect(cx+i*w/t.n,y-s*.5,w/t.n,s);X.strokeStyle="#3b1d10";X.strokeRect(cx+i*w/t.n,y-s*.5,w/t.n,s)}}
+  else{let gx=0;if(t.g){gx=X.measureText(t.g).width+s*.15;X.fillText(t.g,cx+gx/2,y)}const mx=cx+gx+(w-gx)/2;X.fillText(t.z,mx,y-s*.62);X.fillText(t.n,mx,y+s*.68);X.fillRect(cx+gx+2,y-1,w-gx-4,Math.max(2,s*.1))}
+  cx+=w}
+}
+const disc=(x,y,r,c)=>{X.fillStyle=c;X.beginPath();X.arc(x,y,Math.max(0,r),0,7);X.fill()};
+const poly=(p,c)=>{X.fillStyle=c;X.beginPath();p.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.fill()};
+const rect=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+const round=(x,y,w,h,r,fill,stroke,lw=3)=>{X.beginPath();X.roundRect(x,y,w,h,r);if(fill){X.fillStyle=fill;X.fill()}if(stroke){X.strokeStyle=stroke;X.lineWidth=lw;X.stroke()}};
+const line=(p,c,w)=>{X.strokeStyle=c;X.lineWidth=w;X.lineCap="round";X.beginPath();p.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.stroke()};
+const BULB=["#ff4d5a","#ffd35a","#4dd2ff","#7dff8a","#ff8ae2"];
+function star(x,y,r,c){poly([...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,k=i%2?r*.45:r;return[x+Math.cos(a)*k,y+Math.sin(a)*k]}),c)}
+function cookie(x,y,r){disc(x,y,r,"#a8652c");disc(x,y,r*.86,"#d99a55");for(const[dx,dy,k]of[[-.6,-.45,.11],[.55,-.55,.09],[.66,.3,.11],[-.55,.55,.09],[.05,.74,.1],[-.75,.1,.08]])disc(x+dx*r,y+dy*r,k*r,"#4a2812")}
+function fir(x,y,s){rect(x-5*s,y-14*s,10*s,14*s,"#6b4a2f");for(let k=0;k<3;k++){const b=y-(12+k*24)*s,w=(36-k*8)*s;poly([[x-w,b],[x,b-42*s],[x+w,b]],"#1f6b45");poly([[x-w*.35,b-27*s],[x,b-42*s],[x+w*.35,b-27*s]],"#fff");for(let j=-1;j<2;j++)disc(x+j*w*.5,b-(j?5:10)*s,3.5*s,BULB[(k+j+6+(performance.now()/600|0))%5])}star(x,y-106*s,10*s,"#ffd35a")}
+
+/* ---------- Ton ---------- */
+let ac;const store={stars:Array(10).fill(0),snd:1,all:0,seen:{}};
+try{Object.assign(store,JSON.parse(localStorage.getItem("bruchwinter-v1"))||{})}catch(e){}
+if(store.stars.length===9){store.stars.splice(8,0,0);if(store.seen[8]){store.seen[9]=1;delete store.seen[8]}} // alter Stand: Escape Room rückt auf Platz 10
+const save=()=>{try{localStorage.setItem("bruchwinter-v1",JSON.stringify(store))}catch(e){}};
+function beep(f,d=.1,type="triangle",when=0){if(!store.snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={good:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.16,"triangle",i*.08)),bad:()=>{beep(240,.2,"sawtooth");beep(170,.35,"sawtooth",.18)},tap:()=>beep(660,.06),coin:()=>{beep(1568,.07);beep(2093,.12,"triangle",.05)}};
+
+/* ---------- Spielfeld ---------- */
+let W=0,Hh=0,dpr=1,A={x:0,y:150,w:360,h:500};
+const S={mode:"menu",level:0,ti:0,hearts:HEARTS,cookies:0,tries:0,wait:0,fx:[],g:null};
+function layout(){const p=$("#hud");const top=p.hidden?0:p.getBoundingClientRect().bottom;const w=Math.min(W,600);A={x:(W-w)/2,y:top+6,w,h:Math.max(260,Hh-top-70)};const f=$("#form");f.style.top=A.y+"px"}
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;layout();if(S.g&&S.g.resize)S.g.resize()}
+addEventListener("resize",size);
+const FLAKES=[...Array(70)].map(()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.2,v:.02+Math.random()*.05}));
+function background(dt){
+ const g=X.createLinearGradient(0,0,0,Hh);g.addColorStop(0,"#0b1d45");g.addColorStop(1,"#2f5f93");rect(0,0,W,Hh,g);
+ for(let i=0;i<40;i++)disc((i*97.3)%W,(i*53.7)%(Hh*.6),i%7?1:2,"#fff8");
+ poly([[0,Hh],[0,Hh-70],[W*.25,Hh-105],[W*.55,Hh-55],[W*.8,Hh-95],[W,Hh-65],[W,Hh]],"#dcebff");
+ fir(28,Hh-62,.8);fir(W-32,Hh-52,.95);
+}
+function snow(dt){for(const f of FLAKES){if(!calm){f.y=(f.y+f.v*dt)%1;f.x=(f.x+Math.sin(f.y*9+f.r)*.0003+1)%1}disc(f.x*W,f.y*Hh,f.r,"#ffffffb0")}}
+function burst(x,y,c="#ffd35a",n=24){for(let i=0;i<n;i++)S.fx.push({x,y,c,vx:(Math.random()-.5)*360,vy:-Math.random()*340,t:.9})}
+function pop(text,c="#7dffa8"){S.fx.push({text,c,x:W/2,y:A.y+A.h*.45,t:1.5})}
+function effects(dt){for(const f of S.fx){f.t-=dt;if(f.text){f.y-=25*dt;let s=28;X.font=`900 ${s}px system-ui`;while(X.measureText(f.text).width>W-20&&s>15)X.font=`900 ${--s}px system-ui`;X.textAlign="center";X.textBaseline="middle";X.lineWidth=6;X.strokeStyle="#10213f";X.strokeText(f.text,f.x,f.y);X.fillStyle=f.c;X.fillText(f.text,f.x,f.y)}else{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=800*dt;rect(f.x-4,f.y-4,8,8,f.c)}}S.fx=S.fx.filter(f=>f.t>0)}
+
+/* ---------- Ablauf ---------- */
+const lv=()=>LEVELS[S.level], task=()=>lv().tasks[S.ti];
+function overlay(h,wide){$("#box").className=wide?"wide":"";$("#box").innerHTML=h;$("#ov").style.display="flex";$("#ov").scrollTop=0}
+const hide=()=>$("#ov").style.display="none";
+function on(id,fn){const e=$("#"+id);if(e)e.onclick=fn}
+function hud(){$("#hearts").textContent="❤️".repeat(S.hearts)+"🤍".repeat(HEARTS-S.hearts);$("#count").textContent=`${Math.min(S.ti+1,lv().tasks.length)}/${lv().tasks.length} · 🍪 ${S.cookies}`;$("#snd").textContent=store.snd?"🔊":"🔇"}
+const status=t=>{$("#status").innerHTML=t||""};
+function leave(){S.g=null;$("#hud").hidden=true;$("#tipb").hidden=true;$("#form").hidden=true;$("#form").innerHTML="";status("")}
+function menu(){
+ S.mode="menu";leave();const lock=i=>i&&!store.stars[i-1]&&!store.all;
+ overlay(`<h1>🎄 Bruch-Weihnacht</h1><p>Öffne 10 Türchen voller Spiele!</p>
+ <div class="doors">${LEVELS.map((l,i)=>`<button data-i="${i}" ${lock(i)?"disabled":""} class="${i%2?"g":""}"><b>${i+1}</b><span>${lock(i)?"🔒":l.icon}</span><small>${l.topic}</small><em>${"⭐".repeat(store.stars[i])}</em></button>`).join("")}</div>
+ <div class="row"><button id="teach">🔒 Lehrerseite</button><button id="all">${store.all?"Türchen wieder sperren":"Alle Türchen öffnen"}</button></div>`,true);
+ $("#box").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>tutorial(+b.dataset.i,0));
+ on("all",()=>{store.all^=1;save();menu()});on("teach",login);
+}
+function tutorial(i,k){
+ S.mode="tut";leave();S.level=i;const l=LEVELS[i],n=l.theory.length+1,how=k===l.theory.length;
+ const body=how?`<h2>🎮 So spielst du</h2><p><small>angelehnt an ${l.like}</small></p><p>${H(l.how)}</p>`:`<h2>📘 ${l.theory[k][0]}</h2><p>${H(l.theory[k][1])}</p><div class="ex">${H(l.theory[k][2])}</div>`;
+ overlay(`<p><small>Türchen ${i+1} · ${l.name} · Seite ${k+1} von ${n}</small></p>${body}<div class="row">${k?`<button id="bk" class="alt">Zurück</button>`:""}<button id="nx">${how?"Los geht's!":"Weiter"}</button></div><div class="row"><button id="mn" class="alt sm">Zur Übersicht</button>${store.seen[i]&&!how?`<button id="sk" class="alt sm">Theorie überspringen</button>`:""}</div>`);
+ on("nx",()=>how?play(i):tutorial(i,k+1));on("bk",()=>tutorial(i,k-1));on("mn",menu);on("sk",()=>play(i));
+}
+function play(i){store.seen[i]=1;save();Object.assign(S,{level:i,ti:0,hearts:HEARTS,cookies:0,fx:[]});$("#hud").hidden=false;$("#tipb").hidden=false;load()}
+function load(){
+ const t=task();S.tries=0;S.wait=0;S.done=false;hide();S.mode="play";
+ $("#form").hidden=true;$("#form").innerHTML="";status("");
+ $("#op").textContent=t.op;$("#qt").innerHTML=H(t.q);$("#quest").classList.toggle("small",t.q.length>55);
+ hud();layout();S.g=GAMES[S.level](t);layout();if(S.g.resize)S.g.resize();
+}
+function correct(){
+ if(S.done)return;S.done=true;const c=S.tries?2:5;S.cookies+=c;S.wait=1.5;SFX.good();pop(`Richtig! +${c} 🍪`);burst(W/2,A.y+A.h*.5);hud();
+}
+function miss(msg){
+ if(S.done||S.mode!=="play")return false;S.hearts--;S.tries++;SFX.bad();hud();
+ const max=S.g.tries||2;
+ if(S.hearts<=0||S.tries>=max){S.done=true;S.mode="explain";const t=task();
+  overlay(`<h2>⛄ Schau dir das an</h2><p><b>${t.op}:</b> ${H(t.q)}</p><p>Lösung: <b>${H(solution(S.level,t))}</b></p><div class="ex">${H(t.way)}</div><button id="go">Weiter</button>`);
+  on("go",()=>S.hearts<=0?gameOver():advance());return false}
+ pop(msg||"Probier es noch einmal!","#ffd0c0");if(S.g.retry)S.g.retry();return true;
+}
+function advance(){S.ti++;if(S.ti>=lv().tasks.length)finish();else load()}
+function finish(){
+ const s=S.hearts>=4?3:S.hearts>=2?2:1,i=S.level;store.stars[i]=Math.max(store.stars[i],s);save();S.mode="end";leave();SFX.good();
+ const all=i===LEVELS.length-1;for(let k=0;k<5;k++)burst(W*(.1+.2*k),Hh*.5,BULB[k]);
+ overlay(`<h1>${all?"🎅 Du hast die Geschenke gerettet!":"🎁 Türchen geschafft!"}</h1><p class="big">${"⭐".repeat(s)}${"☆".repeat(3-s)}</p><p>${S.cookies} Kekse gesammelt · ${S.hearts} Herzen übrig</p><div class="row">${all?"":`<button id="nx">Nächstes Türchen</button>`}<button id="mn" class="alt">Zur Übersicht</button></div>`);
+ on("nx",()=>tutorial(i+1,0));on("mn",menu);
+}
+function gameOver(){S.mode="end";leave();overlay(`<h2>Keine Herzen mehr</h2><p>Das macht nichts. Schau dir die Theorie noch einmal an!</p><div class="row"><button id="re">Noch einmal</button><button id="th" class="alt">Theorie</button><button id="mn" class="alt">Übersicht</button></div>`);const i=S.level;on("re",()=>play(i));on("th",()=>tutorial(i,0));on("mn",menu)}
+const resume=()=>{S.mode="play";hide()};
+function tipcard(){if(S.mode!=="play"||S.done)return;S.mode="tip";SFX.tap();const t=task();
+ overlay(`<h2>💡 Tippkarte</h2><p><b>${t.op}:</b> ${H(t.q)}</p><div class="tip"><span class="elf">⛄</span><p>${H(t.tip)}</p></div><button id="go">Zurück zum Spiel</button>`);on("go",resume)}
+function pause(){if(S.mode!=="play")return;S.mode="pause";overlay(`<h2>Pause</h2><div class="row"><button id="go">Weiter</button><button id="th" class="alt">Theorie</button><button id="mn" class="alt">Übersicht</button></div>`);
+ on("go",resume);on("mn",menu);on("th",()=>{const l=lv();overlay(`<h2>📘 Theorie</h2>${l.theory.map(c=>`<h3>${c[0]}</h3><p>${H(c[1])}</p><div class="ex">${H(c[2])}</div>`).join("")}<h3>Steuerung</h3><p>${H(l.how)}</p><button id="go">Zurück zum Spiel</button>`);on("go",resume)})}
+
+/* ---------- Lösungen und Lehrerseite ---------- */
+function solution(i,t){
+ if(i===1)return t.good.join(" , ");
+ if(i===2)return(t.val[0]<0?"−":"")+`{${Math.abs(t.val[0])}/${t.val[1]}} (Stelle auf der Zahlengeraden)`;
+ if(i===4)return t.num;
+ if(i===5)return t.order.join("  →  ");
+ if(i===8)return t.good.join(" ; ");
+ if(i===9)return t.kind==="mc"?t.o[0]:t.kind==="frac"?`{${t.ans[0]}/${t.ans[1]}}`:String(t.ans[0]/t.ans[1]).replace(".",",");
+ return t.good;
+}
+function login(){S.mode="menu";
+ overlay(`<h2>🔒 Lehrerseite</h2><form id="pw"><p><input id="pwi" type="password" inputmode="numeric" autocomplete="off" aria-label="Passwort" placeholder="Passwort"></p><p id="pwe" role="alert"></p><div class="row"><button>Öffnen</button><button type="button" id="mn" class="alt">Zurück</button></div></form>`);
+ on("mn",menu);$("#pw").onsubmit=e=>{e.preventDefault();if($("#pwi").value==="1337")return teacher();$("#pwe").textContent="Falsches Passwort.";$("#pwi").value=""};
+}
+function teacher(){
+ overlay(`<h2>Lehrerseite</h2><p><small>Grundlage: LehrplanPLUS Gymnasium Bayern, M6 1.1 Bruchteile und Bruchzahlen, M6 1.2 Dezimalbrüche.<br>AFB I Reproduzieren · II Zusammenhänge herstellen · III Verallgemeinern und Reflektieren</small></p><div class="row"><button class="mn alt">Zur Übersicht</button><button id="open">Alle aufklappen</button></div>
+ ${LEVELS.map((l,i)=>`<details><summary>${i+1}. ${l.name}: ${l.topic}</summary><p class="goal">${l.goal}</p>${l.tasks.map((t,k)=>`<div class="task"><b>${i+1}.${k+1} · ${t.op}</b> (AFB ${t.a}): ${H(t.q)}<div class="sol">Lösung: <b>${H(solution(i,t))}</b></div><div>${H(t.way)}</div><div class="hint">💡 ${H(t.tip)}</div></div>`).join("")}</details>`).join("")}
+ <div class="row"><button class="mn alt">Zur Übersicht</button></div>`,true);
+ $("#box").querySelectorAll(".mn").forEach(b=>b.onclick=menu);on("open",()=>$("#box").querySelectorAll("details").forEach(d=>d.open=true));
+}
+
+/* ---------- Eingabe und Schleife ---------- */
+let ptr=null;
+const P=e=>({x:e.clientX,y:e.clientY});
+cv.addEventListener("pointerdown",e=>{if(S.mode!=="play"||S.done)return;ptr=P(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}S.g.down&&S.g.down(ptr)});
+cv.addEventListener("pointermove",e=>{if(S.mode!=="play"||S.done||!ptr)return;S.g.move&&S.g.move(P(e),ptr)});
+cv.addEventListener("pointerup",e=>{if(S.mode==="play"&&!S.done&&ptr&&S.g.up)S.g.up(P(e),ptr);ptr=null});
+cv.addEventListener("pointercancel",()=>ptr=null);
+addEventListener("keydown",e=>{if(S.mode!=="play"||S.done||e.target.tagName==="INPUT")return;const k=e.key;
+ if(k==="Escape"||k==="p")return pause();if(k==="t")return tipcard();
+ if(k.startsWith("Arrow")||k===" "){e.preventDefault();S.g.key&&S.g.key(k)}});
+const swipe=(p,q,min=24)=>{const dx=p.x-q.x,dy=p.y-q.y;if(Math.max(Math.abs(dx),Math.abs(dy))<min)return null;return Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down")};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ X.setTransform(dpr,0,0,dpr,0,0);background(dt);
+ if(S.g){if(S.mode==="play"){if(S.done){S.wait-=dt;if(S.wait<=0)advance()}else S.g.update&&S.g.update(dt)}if(S.g)S.g.draw()}
+ snow(dt);effects(dt);requestAnimationFrame(frame)}
+const same=(a,b)=>{const p=s=>s.match(/\{(\d+)\/(\d+)\}/).slice(1).map(Number);const[z,n]=p(a);return z*b[1]===b[0]*n};
+
+/* 1 Plätzchen-Ninja */
+function ninja(t){
+ const items=[],trail=[];let queue=[],next=0,lane=0;
+ const R=()=>Math.min(50,A.w*.13);
+ function spawn(){if(!queue.length)queue=shuffle([t.good,...t.bad]);const label=queue.shift();if(items.some(i=>i.label===label))return;
+  lane=(lane+1)%4;items.push({label,x:(.14+[0,2,1,3][lane]*.24),y:1.08,vx:0,vy:-.64-Math.random()*.06,cut:0})}
+ function slice(a,b){for(const i of items){if(i.cut)continue;const x=A.x+i.x*A.w,y=A.y+i.y*A.h,dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/l)):0;
+   if(Math.hypot(a.x+u*dx-x,a.y+u*dy-y)<R()){i.cut=.01;burst(x,y,"#d99a55",12);ptr=null;if(i.label===t.good)correct();else miss("Das war das falsche Plätzchen!");return}}}
+ let prev;
+ status("Wische durch das richtige Plätzchen!");
+ return{items,
+  down(p){prev=p;trail.length=0;slice(p,p)},move(p){trail.push({...p,t:.2});slice(prev||p,p);prev=p},
+  retry(){items.length=0;next=.6},
+  update(dt){next-=dt;if(next<=0){spawn();next=1.15}
+   for(const i of items){i.vy+=.29*dt;i.x+=i.vx*dt;i.y+=i.vy*dt;if(i.cut)i.cut+=dt}
+   for(let k=items.length-1;k>=0;k--)if(items[k].y>1.15&&items[k].vy>0||items[k].cut>.5)items.splice(k,1)},
+  draw(){const r=R();for(const i of items){const x=A.x+i.x*A.w,y=A.y+i.y*A.h;
+     if(i.cut){for(const d of[-1,1]){X.save();X.beginPath();X.rect(d<0?0:x+d*i.cut*90,0,d<0?x+d*i.cut*90:W,Hh);X.clip();cookie(x+d*i.cut*90,y+i.cut*i.cut*200,r);X.restore()}}
+     else{cookie(x,y,r);round(x-r*.72,y-r*.55,r*1.44,r*1.1,10,"#fff8ec");rich(i.label,x,y,i.label.startsWith("§P")?r*.4:i.label.startsWith("{")?r*.36:r*.4)}}
+   for(const p of trail)p.t-=.016;while(trail.length&&trail[0].t<=0)trail.shift();if(trail.length>1)line(trail.map(p=>[p.x,p.y]),"#fff",5)}}
+}
+
+/* 2 Kugelzauber (Match-3) */
+function crush(t){
+ const N=5,cells=[],MOVES=6;let sel=null,moves,flash=0,win=null;
+ const hit=i=>same(cells[i].label,t.val);
+ const lines=()=>{const L=[];for(let r=0;r<N;r++)for(let c=0;c<N-2;c++){L.push([r*N+c,r*N+c+1,r*N+c+2]);L.push([c*N+r,(c+1)*N+r,(c+2)*N+r])}return L};
+ const found=()=>lines().find(l=>l.every(hit));
+ function deal(){
+  moves=MOVES;sel=null;win=null;let bad=[];
+  for(let i=0;i<N*N;i++){if(!bad.length)bad=shuffle(t.bad);cells[i]={label:bad.pop(),col:(Math.random()*4|0)}}
+  // zwei passende Kugeln liegen in einer Linie, die dritte einen Tausch entfernt
+  const vert=Math.random()<.5,line_=Math.random()*N|0,start=Math.random()*(N-2)|0,at=(a,b)=>vert?a*N+b:b*N+a;
+  const gap=2,side=line_===0?1:line_===N-1?-1:(Math.random()<.5?1:-1),g=shuffle(t.good);
+  cells[at(start,line_)].label=g[0];cells[at(start+1,line_)].label=g[1];cells[at(start+gap,line_+side)].label=g[2];
+  status(`Züge: ${moves}`)}
+ const pos=()=>{const s=Math.min((A.w-16)/N,(A.h-10)/N,100);return{s,x:A.x+(A.w-s*N)/2,y:A.y+10}};
+ const cell=p=>{const g=pos(),c=Math.floor((p.x-g.x)/g.s),r=Math.floor((p.y-g.y)/g.s);return c>=0&&c<N&&r>=0&&r<N?r*N+c:null};
+ const adj=(a,b)=>Math.abs(a%N-b%N)+Math.abs((a/N|0)-(b/N|0))===1;
+ function swap(a,b){[cells[a],cells[b]]=[cells[b],cells[a]];moves--;SFX.tap();sel=null;const w=found();status(`Züge: ${moves}`);
+  if(w){win=w;const g=pos();for(const i of w)burst(g.x+(i%N+.5)*g.s,g.y+((i/N|0)+.5)*g.s,"#ffd35a",10);correct();return}
+  if(moves<=0){if(miss("Keine Züge mehr. Neues Brett!")){}}}
+ deal();
+ return{cells,swap,retry:deal,
+  down(p){const i=cell(p);if(i===null)return;if(sel!==null&&adj(sel,i))swap(sel,i);else{sel=i;SFX.tap()}},
+  up(p,q){const d=swipe(p,q,20);if(!d||sel===null)return;const c=sel%N,r=sel/N|0,nc=c+(d==="left"?-1:d==="right"?1:0),nr=r+(d==="up"?-1:d==="down"?1:0);if(nc>=0&&nc<N&&nr>=0&&nr<N)swap(sel,nr*N+nc)},
+  draw(){const g=pos();round(g.x-6,g.y-6,g.s*N+12,g.s*N+12,16,"#ffffff1f","#ffd35a");
+   cells.forEach((k,i)=>{const x=g.x+(i%N+.5)*g.s,y=g.y+((i/N|0)+.5)*g.s,r=g.s*.45;
+    disc(x,y,r,["#d9363e","#1f8a57","#2f6fd0","#c98a12"][k.col]);rect(x-r*.18,y-r-3,r*.36,5,"#e8c547");disc(x,y,r*.76,"#fff8ec");
+    if(sel===i){X.strokeStyle="#fff";X.lineWidth=5;X.beginPath();X.arc(x,y,r+1,0,7);X.stroke()}
+    if(win&&win.includes(i))star(x,y,r*1.1,"#ffd35acc");rich(k.label,x,y,r*.4)})}}
+}
+
+/* 3 Schneeball-Schleuder */
+function sling(t){
+ const lo=t.min*t.d,hi=t.max*t.d,n=hi-lo;let aim=Math.round(n/2),pull=null,ball=null,shown=null;
+ const geo=()=>({x0:A.x+24,x1:A.x+A.w-24,y:A.y+A.h*.3,sx:A.x+A.w/2,sy:A.y+A.h*.74});
+ const tx=i=>{const g=geo();return g.x0+(g.x1-g.x0)*i/n};
+ function fire(){if(ball)return;ball={u:0,i:aim};shown=null;SFX.tap()}
+ status("Zurückziehen, zielen, loslassen!");
+ return{n,lo,target:t.val[0]*t.d/t.val[1]-lo,fire,set:i=>aim=i,
+  down(p){if(!ball)pull=p},
+  move(p){if(!pull||ball)return;const g=geo(),x=g.sx+(g.sx-p.x)*2.2;aim=Math.max(0,Math.min(n,Math.round((x-g.x0)/(g.x1-g.x0)*n)));pull=p},
+  up(p,q){const g=geo();if(!ball&&Math.hypot(p.x-g.sx,p.y-g.sy)>30&&Math.hypot(p.x-q.x,p.y-q.y)>15)fire();pull=null},
+  key(k){if(ball)return;if(k==="ArrowLeft")aim=Math.max(0,aim-1);if(k==="ArrowRight")aim=Math.min(n,aim+1);if(k===" ")fire()},
+  retry(){ball=null},
+  update(dt){if(!ball||ball.over)return;ball.u+=dt*1.4;if(ball.u>=1){ball.u=1;ball.over=1;shown=ball.i;
+    const g=geo();burst(tx(ball.i),g.y,"#fff",16);if(ball.i===this.target)correct();else miss("Daneben! Zähle die Teilstriche.")}},
+  draw(){const g=geo();round(A.x+6,g.y-70,A.w-12,122,16,"#eef6ff");
+   line([[g.x0-8,g.y],[g.x1+10,g.y]],"#14305c",4);poly([[g.x1+18,g.y],[g.x1+6,g.y-7],[g.x1+6,g.y+7]],"#14305c");
+   for(let i=0;i<=n;i++){const whole=(i+lo)%t.d===0;line([[tx(i),g.y-(whole?14:8)],[tx(i),g.y+(whole?14:8)]],"#14305c",whole?4:2);if(whole)rich(String((i+lo)/t.d).replace("-","−"),tx(i),g.y+32,18,"#14305c")}
+   const ax=tx(aim);if(!ball){X.strokeStyle="#d9363e";X.lineWidth=3;X.beginPath();X.arc(ax,g.y,13,0,7);X.stroke();line([[ax,g.y-24],[ax,g.y-14]],"#d9363e",3)}
+   if(shown!==null){disc(tx(shown),g.y,9,"#fff");disc(tx(shown),g.y,5,"#2f6fd0")}
+   const b=pull&&!ball?{x:Math.max(A.x+14,Math.min(A.x+A.w-14,pull.x)),y:Math.max(g.sy-20,Math.min(A.y+A.h,pull.y))}:{x:g.sx,y:g.sy};
+   line([[g.sx-34,g.sy-6],[b.x,b.y],[g.sx+34,g.sy-6]],"#7a4a26",5);
+   line([[g.sx,g.sy+90],[g.sx,g.sy+34],[g.sx-34,g.sy-6]],"#8a5a30",12);line([[g.sx,g.sy+34],[g.sx+34,g.sy-6]],"#8a5a30",12);
+   if(ball){const u=ball.u,x=g.sx+(tx(ball.i)-g.sx)*u,y=g.sy+(g.y-g.sy)*u-Math.sin(u*Math.PI)*90;if(u<1)disc(x,y,16-6*u,"#fff")}else disc(b.x,b.y,17,"#fff")}}
+}
+
+/* 4 Rentierflug */
+function flappy(t){
+ const opts=shuffle([t.good,...t.bad]),n=opts.length;let y=.5,vy=0,gx=.84,go=false,wing=0;
+ const RX=.2;
+ function flap(){go=true;vy=-.42;wing=.3;SFX.tap()}
+ function reset(){y=.5;vy=0;gx=.84;go=false}
+ status("Tippen = flattern. Tippe, um zu starten!");
+ return{opts,get y(){return y},set y(v){y=v;vy=0},get gx(){return gx},set gx(v){gx=v;go=true},
+  down:flap,key(k){if(k===" "||k==="ArrowUp")flap()},retry:reset,
+  update(dt){wing=Math.max(0,wing-dt);if(!go)return;vy=Math.min(.45,vy+.85*dt);y+=vy*dt;if(y<.05){y=.05;vy=0}if(y>.95){y=.95;vy=0}
+   gx-=dt*.07;if(gx<=RX){const pick=opts[Math.min(n-1,Math.floor(y*n))];if(pick===t.good){gx=RX;correct()}else miss("Das falsche Tor!")}},
+  draw(){const h=A.h/n,x=A.x+gx*A.w,cur=Math.min(n-1,Math.floor(y*n)),w=Math.min(110,A.w*.27);
+   opts.forEach((o,i)=>{const top=A.y+i*h;round(x-w/2,top+7,w,h-14,18,i===cur?"#fff3b8":"#fff8ec",["#d9363e","#1f8a57","#2f6fd0"][i],7);rich(o,x,top+h/2,Math.min(30,h*.16))});
+   for(let i=0;i<=n;i++)for(let k=-2;k<=2;k++)disc(x+k*w/4.5,A.y+i*h,i===0||i===n?9:13,"#fff");
+   reindeer(A.x+RX*A.w,A.y+y*A.h,Math.min(1,A.w/420),wing)}}
+}
+function reindeer(x,y,s,wing){X.save();X.translate(x,y);X.scale(s,s);
+ for(const d of[-18,-6,12,24])line([[d,8],[d-6,28]],"#6b4023",6);
+ disc(-6,2,20,"#9a6236");disc(8,2,19,"#9a6236");disc(24,-18,15,"#a86e40");disc(-25,-4,7,"#fff");
+ line([[22,-30],[16,-50],[6,-54]],"#5a3a20",4);line([[17,-46],[22,-56]],"#5a3a20",4);line([[30,-30],[38,-48],[48,-50]],"#5a3a20",4);line([[36,-44],[32,-55]],"#5a3a20",4);
+ disc(28,-21,3,"#222");disc(39,-15,6,"#e0303a");
+ poly([[-4,-6],[-30,wing?18:-34],[10,-8]],"#ffffffdd");line([[12,-10],[16,6]],"#1f8a57",6);X.restore()}
+
+/* 5 Stellenwert-Stapel */
+function stack(t){
+ const digits=t.num.replace(",","").split("").map(Number),filled=[null,null,null,null],names=["E","z","h","t"];
+ let queue=shuffle(digits.map((d,i)=>i)),cur=null,fast=false,wait=.5;
+ const nextBlock=()=>{if(!queue.length)return;cur={i:queue[0],d:digits[queue[0]],c:1+(Math.random()*2|0),y:0};fast=false};
+ const g=()=>{const bh=64,h=A.h-bh-14,cw=Math.min(A.w/4.3,92),x=A.x+(A.w-cw*4)/2;return{h,cw,x,top:A.y+34,bh}};
+ const move=d=>{if(cur){cur.c=Math.max(0,Math.min(3,cur.c+d));SFX.tap()}};
+ function land(){const c=cur.c;
+  if(c<digits.length&&filled[c]===null&&digits[c]===cur.d){filled[c]=cur.d;SFX.coin();const G=g();burst(G.x+(c+.5)*G.cw,G.top+G.h-30,BULB[c],10);
+   // gleiche Ziffern sind austauschbar
+   const k=queue.indexOf(c);queue.splice(k>=0?k:0,1);cur=null;wait=.35;
+   if(filled.filter(v=>v!==null).length===digits.length)correct()}
+  else if(miss("Falsche Spalte!")){cur=null;wait=.8}}
+ status("Schiebe jede Ziffer in ihre Spalte.");
+ return{tries:3,digits,filled,get cur(){return cur},land,
+  down(p){const G=g(),by=A.y+A.h-G.bh;if(p.y>=by){const k=Math.floor((p.x-A.x)/(A.w/3));if(k===0)move(-1);else if(k===2)move(1);else fast=true}else if(cur){const c=Math.floor((p.x-G.x)/G.cw);if(c>=0&&c<4){cur.c=c;SFX.tap()}}},
+  up(p,q){if(swipe(p,q,40)==="down")fast=true},
+  key(k){if(k==="ArrowLeft")move(-1);if(k==="ArrowRight")move(1);if(k==="ArrowDown"||k===" ")fast=true},
+  update(dt){if(!cur){wait-=dt;if(wait<=0)nextBlock();return}cur.y+=dt*(fast?1.6:.13);if(cur.y>=1){cur.y=1;land()}},
+  draw(){const G=g();
+   for(let c=0;c<4;c++){const x=G.x+c*G.cw;round(x+3,G.top,G.cw-6,G.h-22,10,c%2?"#ffffff22":"#ffffff33");rich(names[c],x+G.cw/2,G.top-16,22,"#ffd35a");
+    if(filled[c]!==null)gift(x+G.cw/2,G.top+G.h-58,G.cw*.7,filled[c],c);else rich("?",x+G.cw/2,G.top+G.h-58,24,"#ffffff66")}
+   rich(",",G.x+G.cw,G.top+G.h-44,44,"#ffd35a");
+   if(cur)gift(G.x+(cur.c+.5)*G.cw,G.top+34+cur.y*(G.h-92),G.cw*.7,cur.d,4);
+   ["◀","▼","▶"].forEach((s,i)=>{const w=A.w/3,y=A.y+A.h-G.bh;round(A.x+i*w+8,y+4,w-16,G.bh-10,14,"#ffd35a");rich(s,A.x+(i+.5)*w,y+G.bh/2,26)})}}
+}
+function gift(x,y,s,d,c){round(x-s/2,y-s/2,s,s,8,["#d9363e","#1f8a57","#2f6fd0","#8a4fc9","#c96a12"][c]);rect(x-s*.06,y-s/2,s*.12,s,"#ffd35a");disc(x-s*.14,y-s/2-3,s*.11,"#ffd35a");disc(x+s*.14,y-s/2-3,s*.11,"#ffd35a");disc(x,y+2,s*.3,"#fff8ec");rich(String(d),x,y+2,s*.38)}
+
+/* 6 Lichterketten-Schlange */
+function snake(t){
+ const C=7;let R=9,body,dir,nextDir,clock=0,tiles,got=0,safe=0,len=3;
+ const g=()=>{const s=Math.min(A.w/C,A.h/R);return{s,x:A.x+(A.w-s*C)/2,y:A.y+4}};
+ function reset(){body=[{x:3,y:R>>1}];for(let i=1;i<len;i++)body.push({x:3,y:R>>1});dir=nextDir=null}
+ function init(){R=Math.max(7,Math.min(11,Math.floor(A.h/Math.min(A.w/C,70))));reset();tiles=[];got=0;
+  for(const label of t.order){let p,k=0;do{p={x:Math.random()*C|0,y:Math.random()*R|0,label};k++}while(k<500&&(Math.abs(p.y-(R>>1))<2||tiles.some(q=>Math.abs(q.x-p.x)<=1&&Math.abs(q.y-p.y)<=1)));tiles.push(p)}
+  status("Wische, um loszukriechen.")}
+ const turn=d=>{const v={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[d];if(!v)return;if(dir&&v[0]===-dir[0]&&v[1]===-dir[1])return;nextDir=v;if(!dir){dir=v;clock=.3}};
+ function step(){dir=nextDir;const h={x:(body[0].x+dir[0]+C)%C,y:(body[0].y+dir[1]+R)%R};body.unshift(h);if(body.length>len+got*2)body.pop();
+  const tl=tiles.find(q=>!q.eaten&&q.x===h.x&&q.y===h.y);if(!tl)return;
+  if(tl.label===t.order[got]){tl.eaten=1;got++;SFX.coin();const G=g();burst(G.x+(h.x+.5)*G.s,G.y+(h.y+.5)*G.s,"#7dffa8",10);status("Gesammelt: "+t.order.slice(0,got).join(" · "));if(got===t.order.length)correct()}
+  else if(safe<=0){safe=1.5;miss("Noch nicht dran!")}}
+ init();
+ return{tries:3,turn,step,get tiles(){return tiles},get head(){return body[0]},place(x,y){body[0]={x,y};nextDir=dir=[1,0]},resize(){if(!got&&!dir)init()},
+  up(p,q){let d=swipe(p,q,20);if(!d){const G=g(),h=body[0],dx=p.x-(G.x+(h.x+.5)*G.s),dy=p.y-(G.y+(h.y+.5)*G.s);d=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down")}turn(d)},
+  key(k){turn(k.replace("Arrow","").toLowerCase())},
+  retry(){dir=null;status("Wische, um weiterzukriechen.")},
+  update(dt){safe-=dt;if(!dir)return;clock+=dt;if(clock>=.42){clock=0;step()}},
+  draw(){const G=g();round(G.x-4,G.y-4,G.s*C+8,G.s*R+8,12,"#0d3a2c","#ffd35a");
+   for(let r=0;r<R;r++)for(let c=0;c<C;c++)if((r+c)%2)rect(G.x+c*G.s,G.y+r*G.s,G.s,G.s,"#ffffff0c");
+   const at=p=>[G.x+(p.x+.5)*G.s,G.y+(p.y+.5)*G.s];
+   body.forEach((p,i)=>{const[x,y]=at(p);if(i){disc(x,y,G.s*.3,"#1f8a57");disc(x,y,G.s*.17,BULB[i%5])}});
+   const[hx,hy]=at(body[0]);disc(hx,hy,G.s*.4,"#2fae6e");disc(hx-G.s*.13,hy-G.s*.08,G.s*.08,"#fff");disc(hx+G.s*.13,hy-G.s*.08,G.s*.08,"#fff");poly([[hx-G.s*.3,hy-G.s*.25],[hx,hy-G.s*.7],[hx+G.s*.3,hy-G.s*.25]],"#d9363e");disc(hx,hy-G.s*.68,G.s*.09,"#fff");
+   for(const q of tiles)if(!q.eaten){const[x0,y]=at(q),w=G.s*1.12,x=Math.max(G.x+w/2,Math.min(G.x+G.s*C-w/2,x0));round(x-w/2,y-G.s*.34,w,G.s*.68,9,"#fff8ec","#d9363e");rich(q.label,x,y+1,Math.min(19,G.s*.32))}}}
+}
+
+/* 7 Geschenke-Lauf */
+function runner(t){
+ const opts=shuffle([t.good,...t.bad]);let lane=0,px=0,jy=0,vy=0,duck=0,phase="run",clock=6.5,spawn=.4,dist=0,obj=[],stun=0,turbo=false;const TG=17;
+ const hz=()=>A.y+92, gy=()=>A.y+A.h-60, lw=()=>Math.min(A.w*.28,140);
+ const pr=(l,z)=>{const s=7/(7+Math.max(z,-3));return{s,x:A.x+A.w/2+l*lw()*s,y:hz()+(gy()-hz())*s}};
+ const setLane=l=>{const v=Math.max(-1,Math.min(1,l));if(v!==lane){lane=v;SFX.tap()}};
+ const jump=()=>{if(!jy){vy=560;duck=0;beep(330,.15)}};
+ const low=()=>{if(phase==="ask"){turbo=true;return}duck=.8;if(jy)vy=-650};
+ status("Weiche aus! Gleich kommen die Tore.");
+ return{opts,setLane,get phase(){return phase},skip(){clock=.01;if(phase==="ask")clock=.01},
+  up(p,q){const d=swipe(p,q);if(!d)setLane(lane+(p.x<A.x+A.w/2?-1:1));else if(d==="left")setLane(lane-1);else if(d==="right")setLane(lane+1);else if(d==="up")jump();else low()},
+  key(k){if(k==="ArrowLeft")setLane(lane-1);if(k==="ArrowRight")setLane(lane+1);if(k==="ArrowUp"||k===" ")jump();if(k==="ArrowDown")low()},
+  retry(){phase="run";clock=3;turbo=false;obj=[];status("Neuer Anlauf!")},
+  update(dt){const v=phase==="run"?13:turbo?28:7;dist+=v*dt;px+=(lane-px)*Math.min(1,dt*14);stun-=dt;duck-=dt;
+   if(vy||jy){jy+=vy*dt;vy-=1600*dt;if(jy<=0){jy=0;vy=0}}
+   clock-=dt*(turbo&&phase==="ask"?5:1);
+   if(phase==="run"){spawn-=dt;if(spawn<=0&&clock>2.6){spawn=1.05;const l=shuffle([-1,0,1]);obj.push({k:["gift","garland","snowman"][Math.random()*3|0],l:l[0],z:36});for(let i=0;i<3;i++)obj.push({k:"c",l:l[1],z:36+i*2.2})}
+    if(clock<=0){phase="ask";clock=TG;obj=[];status("Durch welches Tor? (↓ = Turbo)")}}
+   else if(clock<=0){if(opts[lane+1]===t.good)correct();else miss("Falsches Tor!");return}
+   for(const o of obj){const old=o.z;o.z-=v*dt;if(o.gone||o.l!==lane)continue;
+    if(o.k==="c"){if(old>-.6&&o.z<.8&&jy<70){o.gone=1;S.cookies++;SFX.coin();hud()}}
+    else if(old>0&&o.z<=.5&&stun<=0){const ok=o.k==="garland"?duck>0:o.k==="gift"?jy>30:false;if(!ok){o.gone=1;stun=1;S.cookies=Math.max(0,S.cookies-2);hud();SFX.bad();pop(o.k==="gift"?"Spring drüber!":o.k==="garland"?"Duck dich!":"Weich aus!","#ffd0c0")}}}
+   obj=obj.filter(o=>o.z>-4&&!(o.gone&&o.k==="c"))},
+  draw(){const H0=hz(),bot=A.y+A.h;
+   rect(A.x,H0,A.w,bot-H0,"#e8f3ff");X.save();X.beginPath();X.rect(A.x,A.y,A.w,A.h);X.clip();
+   const a=pr(-1.55,80),b=pr(1.55,80),c=pr(1.55,-2),d=pr(-1.55,-2);poly([[a.x,a.y],[b.x,b.y],[c.x,c.y],[d.x,d.y]],"#b4cbe8");
+   for(let z=60-dist%4;z>-2;z-=4){const red=Math.round((z+dist)/4)%2;for(const l of[-1.55,1.55]){const p=pr(l,z),q=pr(l,z+4);line([[p.x,p.y],[q.x,q.y]],red?"#d9363e":"#fff",9*p.s)}for(const l of[-.5,.5]){const p=pr(l,z),q=pr(l,z+1.8);line([[p.x,p.y],[q.x,q.y]],"#fff",4*p.s)}}
+   for(let z=60-dist%8;z>-1;z-=8)for(const side of[-1,1]){const p=pr(side*2.3,z);fir(p.x,p.y,p.s*1.1)}
+   const item=o=>{const p=pr(o.l,o.z),s=p.s*lw()/110,x=p.x,y=p.y;
+    if(o.k==="gift"){rect(x-34*s,y-42*s,68*s,42*s,"#d9363e");rect(x-39*s,y-52*s,78*s,12*s,"#f04a52");rect(x-7*s,y-52*s,14*s,52*s,"#ffd35a")}
+    else if(o.k==="snowman"){disc(x,y-28*s,30*s,"#fff");disc(x,y-66*s,21*s,"#fff");disc(x,y-96*s,15*s,"#fff");rect(x-12*s,y-128*s,24*s,22*s,"#222");rect(x-19*s,y-85*s,38*s,9*s,"#1f8a57");poly([[x,y-95*s],[x+16*s,y-92*s],[x,y-89*s]],"#ff8c1a")}
+    else if(o.k==="garland"){for(const d of[-1,1])rect(x+d*50*s-4*s,y-105*s,8*s,105*s,"#7a4a26");line([[x-50*s,y-101*s],[x,y-76*s],[x+50*s,y-101*s]],"#1f6b45",22*s);for(let i=-2;i<3;i++)disc(x+i*20*s,y-(78+Math.abs(i)*9)*s,7*s,BULB[(i+5)%5])}
+    else if(!o.gone)cookie(x,y-34*s,17*s)};
+   const list=[...obj].sort((a,b)=>b.z-a.z);list.filter(o=>o.z>0).forEach(item);
+   if(phase==="ask"){const z=48*Math.max(0,clock/TG);opts.forEach((o,i)=>{const p=pr(i-1,z),s=p.s,w=lw()*.9*s,h=105*s;
+     for(const x of[p.x-w/2,p.x+w/2-8*s])for(let j=0;j<6;j++)rect(x,p.y-h+j*h/6,8*s,h/6+.5,j%2?"#fff":"#d9363e");round(p.x-w/2,p.y-h-58*s,w,70*s,10*s,"#fff8ec","#1f8a57",5*s);rich(o,p.x,p.y-h-23*s,24*s)})}
+   const x=A.x+A.w/2+px*lw(),y=gy()-jy,sw=Math.sin(jy?1.3:dist*1.5),s=Math.min(1,lw()/115);
+   X.fillStyle="#0003";X.beginPath();X.ellipse(x,gy()+4,30*s,8*s,0,0,7);X.fill();
+   if(!(stun>0&&Math.floor(stun*10)%2)){X.save();X.translate(x,y);X.scale(s,duck>0&&!jy?s*.55:s);
+    line([[-10,-40],[-13,-5-Math.max(0,sw)*20]],"#2b3a55",14);line([[10,-40],[13,-5-Math.max(0,-sw)*20]],"#2b3a55",14);line([[-19,-76],[-32,-54+sw*13]],"#1f8a57",11);line([[19,-76],[32,-54-sw*13]],"#1f8a57",11);
+    round(-23,-88,46,52,15,"#1f8a57");round(-19,-83,38,40,15,"#a8652c");line([[-12,-89],[12,-89]],"#ffd35a",9);disc(0,-106,19,"#6b3f22");X.fillStyle="#d9363e";X.beginPath();X.arc(0,-112,20,Math.PI,0);X.fill();poly([[-11,-128],[28+sw*4,-139],[13,-123]],"#d9363e");disc(29+sw*4,-138,7,"#fff");rect(-21,-115,42,8,"#fff");X.restore()}
+   list.filter(o=>o.z<=0).forEach(item);X.restore();
+   if(phase==="ask"){const w=A.w/3;opts.forEach((o,i)=>{const on=i===lane+1;round(A.x+i*w+5,A.y+4,w-10,66,12,on?"#e3ffe9":"#fff8ec",on?"#1f8a57":"#ffd35a",on?6:3);rich(o,A.x+(i+.5)*w,A.y+37,20)});rect(A.x+5,A.y+76,(A.w-10)*Math.max(0,clock/TG),6,"#ffd35a")}}}
+}
+
+/* 8 Schneeflocken-Abwehr */
+function invaders(t){
+ const opts=shuffle([t.good,...t.bad]),n=opts.length;let y=0,cx=.5,shot=null,sel=0,time=0,hitI=null;
+ const fx=i=>(i+.5)/n+Math.sin(time*1.3+i*2)*.015, fy=i=>.1+y*.6+(i%2)*.11;
+ const R=()=>Math.min(A.w/n*.48,52);
+ function shoot(i){if(shot)return;sel=i;cx=fx(i);shot={i,u:0};beep(500,.15,"square")}
+ status("Tippe auf die richtige Schneeflocke!");
+ return{opts,shoot,retry(){y=0;shot=null},
+  down(p){let best=null,d=1e9;for(let i=0;i<n;i++){const k=Math.hypot(p.x-(A.x+fx(i)*A.w),p.y-(A.y+fy(i)*A.h));if(k<d){d=k;best=i}}if(d<R()*1.4)shoot(best)},
+  key(k){if(k==="ArrowLeft")sel=Math.max(0,sel-1);if(k==="ArrowRight")sel=Math.min(n-1,sel+1);cx=fx(sel);if(k===" ")shoot(sel)},
+  update(dt){time+=dt;if(shot){shot.u+=dt*2.6;if(shot.u>=1){const i=shot.i;shot=null;burst(A.x+fx(i)*A.w,A.y+fy(i)*A.h,"#fff",20);if(opts[i]===t.good){hitI=i;correct()}else miss("Falsche Flocke!")}return}
+   y+=dt/26;if(y>=1)miss("Zu spät! Die Flocken sind gelandet.")},
+  draw(){const r=R();
+   opts.forEach((o,i)=>{if(i===hitI)return;const x=A.x+fx(i)*A.w,yy=A.y+fy(i)*A.h;
+    for(let k=0;k<6;k++){const a=k*Math.PI/3+time*.3,ex=x+Math.cos(a)*r*1.18,ey=yy+Math.sin(a)*r*1.18;line([[x,yy],[ex,ey]],"#cfe8ff",5);disc(ex,ey,5,"#fff")}
+    disc(x,yy,r*.9,"#fff");X.strokeStyle=i===sel?"#ffd35a":"#7fc4ff";X.lineWidth=4;X.beginPath();X.arc(x,yy,r*.9,0,7);X.stroke();rich(o,x,yy,o.length>9?r*.23:r*.34)});
+   const gx=A.x+cx*A.w,gyy=A.y+A.h-34;line([[gx,gyy],[gx,gyy-38]],"#d9363e",18);line([[gx,gyy-30],[gx,gyy-38]],"#fff",18);round(gx-32,gyy-6,64,28,10,"#1f8a57");disc(gx-20,gyy+22,10,"#3b2314");disc(gx+20,gyy+22,10,"#3b2314");
+   if(shot){const x=A.x+cx*A.w,ty=A.y+fy(shot.i)*A.h;disc(x,gyy-38+(ty-gyy+38)*shot.u,10,"#ffd35a")}
+   line([[A.x+10,A.y+A.h*.9-24],[A.x+A.w-10,A.y+A.h*.9-24]],"#ffffff30",2)}}
+}
+
+/* 9 Wichtel-Labyrinth */
+function maze(t){
+ const C=7,R=9,HX=2,HY=4;let me,dir=null,clock=0,items,ghost,gclock=0,moved=false,safe=0,left;
+ const wall=(x,y)=>x<0||y<0||x>=C||y>=R||(x%2===1&&y%2===1);
+ const V={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
+ const at=(x,y)=>items.find(i=>i.x===x&&i.y===y);
+ function reachable(){const seen=new Set([HX+","+HY]),q=[[HX,HY]];while(q.length){const[x,y]=q.shift();const it=at(x,y);if(it&&!it.good)continue;for(const[dx,dy]of Object.values(V)){const a=x+dx,b=y+dy,k=a+","+b;if(!wall(a,b)&&!seen.has(k)){seen.add(k);q.push([a,b])}}}return items.filter(i=>i.good).every(i=>seen.has(i.x+","+i.y))}
+ function deal(){
+  const spots=[];for(let x=0;x<C;x+=2)for(let y=0;y<R;y+=2)if(Math.abs(x-HX)+Math.abs(y-HY)>2&&!(x===C-1&&y===0))spots.push({x,y});
+  const all=[...t.good.map(l=>({label:l,good:1})),...t.bad.map(l=>({label:l,good:0}))];
+  do{const s=shuffle(spots);items=shuffle(all).map((o,i)=>({...o,...s[i]}))}while(!reachable());
+  me={x:HX,y:HY};ghost={x:C-1,y:0,dx:-1,dy:0};dir=null;moved=false;left=t.good.length;status(`Noch ${left} passende Zahl${left>1?"en":""}`)}
+ function step(){
+  if(!dir)return;const x=me.x+dir[0],y=me.y+dir[1];if(wall(x,y)){dir=null;return}
+  me.x=x;me.y=y;const it=at(x,y);
+  if(it){items.splice(items.indexOf(it),1);dir=null;const G=geo();
+   if(it.good){left--;SFX.coin();burst(G.x+(x+.5)*G.s,G.y+(y+.5)*G.s,"#7dffa8",12);status(left?`Noch ${left} passende Zahl${left>1?"en":""}`:"Alle gefunden!");if(!left)correct()}
+   else miss("Die passt nicht!");return}
+  if(at(x+dir[0],y+dir[1]))dir=null;  // vor einer Zahl anhalten
+ }
+ function turn(d){const v=V[d];if(!v||wall(me.x+v[0],me.y+v[1]))return;dir=v;moved=true;clock=.2;SFX.tap()}
+ function haunt(){const o=Object.values(V).filter(([dx,dy])=>!wall(ghost.x+dx,ghost.y+dy)),f=o.filter(([dx,dy])=>!(dx===-ghost.dx&&dy===-ghost.dy)),[dx,dy]=shuffle(f.length?f:o)[0];ghost={x:ghost.x+dx,y:ghost.y+dy,dx,dy}}
+ const geo=()=>{const s=Math.min((A.w-16)/C,(A.h-10)/R,72);return{s,x:A.x+(A.w-s*C)/2,y:A.y+6}};
+ deal();
+ return{tries:3,turn,step,get me(){return me},get items(){return items},go(d){dir=V[d];step()},retry(){dir=null;me={x:HX,y:HY};ghost={x:C-1,y:0,dx:-1,dy:0};moved=false},
+  up(p,q){let d=swipe(p,q,20);if(!d){const G=geo(),dx=p.x-(G.x+(me.x+.5)*G.s),dy=p.y-(G.y+(me.y+.5)*G.s);d=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down")}turn(d)},
+  key(k){turn(k.replace("Arrow","").toLowerCase())},
+  update(dt){safe-=dt;clock+=dt;if(clock>=.22){clock=0;step()}
+   if(!moved||S.done||S.mode!=="play")return;gclock+=dt;if(gclock>=.65){gclock=0;haunt()}
+   if(safe<=0&&ghost.x===me.x&&ghost.y===me.y){safe=2;S.cookies=Math.max(0,S.cookies-2);hud();SFX.bad();pop("Huch, der Frostgeist! −2 🍪","#ffd0c0");ghost={x:C-1,y:0,dx:-1,dy:0}}},
+  draw(){const G=geo(),s=G.s,pt=(x,y)=>[G.x+(x+.5)*s,G.y+(y+.5)*s];round(G.x-6,G.y-6,s*C+12,s*R+12,14,"#e8f3ff","#ffd35a");
+   for(let x=1;x<C;x+=2)for(let y=1;y<R;y+=2){round(G.x+x*s+2,G.y+y*s+2,s-4,s-4,10,"#b4cbe8");fir(G.x+(x+.5)*s,G.y+(y+.95)*s,s/120)}
+   for(const i of items){const[x,y]=pt(i.x,i.y);round(x-s*.46,y-s*.42,s*.92,s*.84,10,"#fff8ec","#d9363e");rich(i.label,x,y,s*(i.label.includes("{")?.25:.27))}
+   const[mx,my]=pt(me.x,me.y);disc(mx,my+s*.05,s*.3,"#f3c9a0");disc(mx-s*.1,my,s*.045,"#222");disc(mx+s*.1,my,s*.045,"#222");line([[mx-s*.1,my+s*.15],[mx,my+s*.19],[mx+s*.1,my+s*.15]],"#7a3b20",2);
+   poly([[mx-s*.32,my-s*.12],[mx+s*.05,my-s*.58],[mx+s*.32,my-s*.12]],"#1f8a57");disc(mx+s*.05,my-s*.58,s*.08,"#d9363e");rect(mx-s*.33,my-s*.17,s*.66,s*.09,"#d9363e");
+   const[gx,gy]=pt(ghost.x,ghost.y);disc(gx,gy,s*.3,"#7fc4ff");disc(gx,gy-s*.03,s*.24,"#d8efff");disc(gx-s*.1,gy-s*.07,s*.06,"#14305c");disc(gx+s*.1,gy-s*.07,s*.06,"#14305c");line([[gx-s*.1,gy+s*.12],[gx+s*.1,gy+s*.09]],"#14305c",2)}}
+}
+
+/* 10 Flucht aus der Werkstatt */
+function escape(t){
+ const f=$("#form");f.hidden=false;const k=S.ti;
+ const inp=(id,label)=>`<input id="${id}" inputmode="${id==="e1"?"decimal":"numeric"}" autocomplete="off" aria-label="${label}">`;
+ let body;
+ if(t.kind==="mc")body=shuffle(t.o).map(o=>`<button type="button" class="opt" data-ok="${o===t.o[0]?1:0}">${H(o)}</button>`).join("");
+ else if(t.kind==="frac")body=`<div class="frin">${inp("z","Zähler")}<i></i>${inp("n","Nenner")}</div><button>Schloss öffnen 🔑</button>`;
+ else body=`<p>${inp("e1","Zahl")}</p><button>Schloss öffnen 🔑</button>`;
+ f.innerHTML=`<div class="locks">${lv().tasks.map((x,i)=>`<span class="${i<k?"open":i===k?"now":""}">${i<k?"🔓":"🔒"}</span>`).join("")}</div><form id="lock" autocomplete="off">${body}<p id="msg" role="alert"></p></form>`;
+ function answer(ok){if(S.mode!=="play"||S.done)return;if(ok){$(".locks .now").textContent="🔓";correct()}else miss("Das Schloss klemmt!")}
+ f.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.ok==="1"));
+ $("#lock").onsubmit=e=>{e.preventDefault();
+  if(t.kind==="num"){const v=$("#e1").value.trim().replace(/\s/g,"");if(!/^\d+([.,]\d+)?$/.test(v))return void($("#msg").textContent="Gib eine Zahl ein, zum Beispiel 2,5.");return answer(Math.abs(parseFloat(v.replace(",","."))-t.ans[0]/t.ans[1])<1e-9)}
+  if(t.kind==="frac"){const z=$("#z").value.trim(),n=$("#n").value.trim();if(!/^\d+$/.test(z)||!/^\d+$/.test(n)||+n===0)return void($("#msg").textContent="Fülle Zähler und Nenner aus.");
+   const ok=+z*t.ans[1]===t.ans[0]*+n;const gcd=(a,b)=>b?gcd(b,a%b):a;if(ok&&t.red&&gcd(+z,+n)>1)return void($("#msg").textContent="Der Wert stimmt. Kürze noch vollständig!");answer(ok)}};
+ return{tries:2,retry(){const i=f.querySelector("input");if(i){f.querySelectorAll("input").forEach(e=>e.value="");i.focus()}},draw(){}}
+}
+const GAMES=[ninja,crush,sling,flappy,stack,snake,runner,invaders,maze,escape];
+$("#pause").onclick=pause;$("#tipb").onclick=tipcard;$("#snd").onclick=()=>{store.snd^=1;save();hud()};
+size();menu();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
